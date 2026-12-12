@@ -1,0 +1,104 @@
+import type { BookPage } from '../types';
+import { BookmarkIcon, FeatherIcon } from './Icons';
+
+interface BookReaderPageProps {
+  page: BookPage;
+  totalThoughts: number;
+  totalPeople: number;
+  isLastPage: boolean;
+  isSaved: boolean;
+  onToggleSave: () => void;
+  onContinueWriting: () => void;
+}
+
+export function splitParagraphs(text: string): string[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+}
+
+export function formatAttribution(author: string | null): string {
+  return author ? `— ${author}` : '— Anonymous';
+}
+
+export function BookReaderPage({
+  page,
+  totalThoughts,
+  totalPeople,
+  isLastPage,
+  isSaved,
+  onToggleSave,
+  onContinueWriting,
+}: BookReaderPageProps) {
+  const paragraphs = splitParagraphs(page.content);
+
+  return (
+    <div className="entry-shell">
+      <div className="entry-eyebrow">
+        <span className="collection-tally">
+          <span className="tally-mark" aria-hidden="true">
+            ✦
+          </span>
+          <span className="tally-count">{totalThoughts}</span>{' '}
+          {totalThoughts === 1 ? 'thought' : 'thoughts'} from{' '}
+          <span className="tally-count">{totalPeople}</span>{' '}
+          {totalPeople === 1 ? 'person' : 'people'}
+        </span>
+        {isLastPage && <span className="entry-badge">Latest</span>}
+      </div>
+
+      <article className="prose" aria-label="Shared thought">
+        {paragraphs.map((paragraph, idx) => (
+          <p key={idx}>{paragraph}</p>
+        ))}
+      </article>
+
+      <div className="entry-meta-row">
+        <p className="page-attribution">{formatAttribution(page.author)}</p>
+
+        <div className="entry-actions" aria-label="Thought actions">
+          <button
+            type="button"
+            className={`quiet-action${isSaved ? ' is-active' : ''}`}
+            onClick={onToggleSave}
+            aria-pressed={isSaved}
+            aria-label={isSaved ? 'Remove from saved' : 'Save this thought'}
+          >
+            <BookmarkIcon filled={isSaved} />
+            <span>{isSaved ? 'Saved' : 'Save'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="quiet-action"
+            onClick={onContinueWriting}
+            aria-label="Write your own thought"
+          >
+            <FeatherIcon />
+            <span>Write your own</span>
+          </button>
+        </div>
+      </div>
+
+      {isLastPage && (
+        <section className="continue-section" aria-label="Add your own thought">
+          <hr className="continue-divider" />
+          <div className="continue-row">
+            <p className="continue-cue">
+              Have a line worth leaving behind?
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={onContinueWriting}
+            >
+              <FeatherIcon />
+              <span>Continue writing</span>
+            </button>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
