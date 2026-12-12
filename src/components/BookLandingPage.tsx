@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRightIcon, BookmarkIcon, EthoughtnerLogo, ImageSaveIcon } from './Icons';
+import {
+  ArrowRightIcon,
+  BookmarkIcon,
+  EthoughtnerLogo,
+  ImageSaveIcon,
+  InstagramIcon,
+  XIcon,
+} from './Icons';
 import { TiltCard } from './MotionPrimitives';
 
 interface BookLandingPageProps {
@@ -164,9 +171,9 @@ export function BookLandingPage({
             <div className="owl-hero-letter">
               <div className="owl-letter-lines" aria-hidden="true" />
               <p className="owl-letter-quote">
-                “Nobody warns you that half of adulthood is just quietly becoming
-                the kind of person your sixteen-year-old self would have trusted
-                with a secret.”
+                “Sometimes a whole chapter of your life ends on a random Tuesday
+                and you don’t even notice it was the last time until years
+                later.”
               </p>
               <span className="owl-letter-sign">— Anonymous</span>
             </div>
@@ -254,8 +261,11 @@ export function BookLandingPage({
 
             <div className="owl-step-visual owl-step-visual--collage motion-skeleton-reveal" aria-hidden="true">
               <div className="owl-collage-note">
-                <p>“Everything you are waiting for is waiting for you to start.”</p>
-                <span>— Anonymous</span>
+                <p>
+                  “The night feels weirdly honest. At 3 AM it’s just you and your
+                  actual life sitting across from each other.”
+                </p>
+                <span>— m.</span>
               </div>
               <div className="owl-collage-chip owl-collage-chip--save">
                 <BookmarkIcon filled />
@@ -375,17 +385,33 @@ export function BookLandingPage({
           <EthoughtnerLogo />
         </button>
 
-        <p className="owl-footer-credit">Made with love by Sahil Saleem</p>
+        <div className="stage-credit-bar">
+          <span className="stage-credit-text">made by sahil saleem</span>
+          <span className="stage-credit-icons">
+            <a
+              href="https://x.com/sahilsleem"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="stage-credit-link"
+              aria-label="X"
+              title="X"
+            >
+              <XIcon />
+            </a>
+            <a
+              href="https://instagram.com/sahilsleem"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="stage-credit-link"
+              aria-label="Instagram"
+              title="Instagram"
+            >
+              <InstagramIcon />
+            </a>
+          </span>
+        </div>
 
         <div className="owl-footer-links">
-          <a
-            href="https://x.com/sahilsleem"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            X · @sahilsleem
-          </a>
-          <span aria-hidden="true">·</span>
           <button type="button" onClick={onStartReading}>
             Read thoughts
           </button>

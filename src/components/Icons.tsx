@@ -339,6 +339,36 @@ export function XIcon() {
   );
 }
 
+export function InstagramIcon() {
+  return (
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect
+        x="2.2"
+        y="2.2"
+        width="11.6"
+        height="11.6"
+        rx="3.3"
+        stroke="currentColor"
+        strokeWidth="1.25"
+      />
+      <circle
+        cx="8"
+        cy="8"
+        r="2.75"
+        stroke="currentColor"
+        strokeWidth="1.25"
+      />
+      <circle cx="11.4" cy="4.6" r="0.7" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function MenuIcon() {
   return (
     <svg

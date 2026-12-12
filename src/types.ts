@@ -6,7 +6,7 @@ export interface BookPage {
 
 export type BookMode = 'landing' | 'read' | 'write' | 'preview';
 
-export type TurnDirection = 'forward' | 'backward';
+export type TurnDirection = 'forward' | 'backward' | 'shuffle';
 
 export interface PageSnapshot {
   mode: BookMode;

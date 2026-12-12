@@ -6,61 +6,72 @@ export const INITIAL_PAGES: BookPage[] = [
   {
     id: 'entry-1',
     content:
-      "Nobody warns you that half of adulthood is just quietly becoming the kind of person your sixteen-year-old self would have trusted with a secret.",
+      "Sometimes a whole chapter of your life ends on a random Tuesday and you don't even notice it was the last time until years later.",
     author: null,
   },
   {
     id: 'entry-2',
     content:
-      "My favorite kind of friendship is the one where you don't need a reason to text—just a photo of a weird dog, a sentence you overheard on the bus, and 'thought of you.'\n\nKeeping in touch shouldn't feel like project management.",
+      "I wonder if my dog always follows me into the bathroom because I always follow him outside when he goes, and he just thinks that's how it works.",
     author: null,
   },
   {
     id: 'entry-3',
     content:
-      "I spent three years trying to optimize my mornings before realizing I didn't need a better routine. I just needed to stop bringing tomorrow's panic into tonight's pillow.",
-    author: 'R. K.',
+      "The night feels weirdly honest. During the day you're busy playing a character, and then at 3 AM it's just you and your actual life sitting across from each other.",
+    author: 'm.',
   },
   {
     id: 'entry-4',
-    content:
-      "Every city has two maps: the one on your phone with street names, and the one in your head made of corners where someone once made you laugh until your ribs hurt.",
+    content: 'Your stomach thinks all potato is mashed.',
     author: null,
   },
   {
     id: 'entry-5',
     content:
-      "There is a very specific relief in admitting 'I don't know much about this yet' in a room full of people pretending they invented it.",
-    author: 'Samira',
+      "Reading a text, deciding I don't have the emotional energy to reply right now, locking my phone, and then stressing out for the next 4 hours about how I haven't replied yet.",
+    author: 'alex',
   },
   {
     id: 'entry-6',
     content:
-      "The best advice I ever got wasn't profound. A retired baker told me: 'Never judge your whole life when you're tired, hungry, or checking your phone after midnight.'",
+      "'Go to bed, you'll feel better in the morning' is basically the human version of turning it off and turning it back on again.",
     author: null,
   },
   {
     id: 'entry-7',
     content:
-      "Whenever I see someone eating alone with a paperback book and zero hurry, I feel a tiny surge of optimism for civilization.",
-    author: 'R. K.',
+      "When you stay up past midnight scrolling just to put off tomorrow arriving, you're really just borrowing happiness from tomorrow.",
+    author: null,
   },
   {
     id: 'entry-8',
     content:
-      "You can tell a lot about how safe someone makes you feel by whether your shoulders drop an inch when they walk into the room.",
-    author: 'J.',
+      'I should ask my barber where he gets his hair cut, then keep going up the chain until I either find the greatest barber on earth or just a bald dude.',
+    author: 'dev',
   },
   {
     id: 'entry-9',
     content:
-      "Most things we dread for weeks take eleven minutes to actually handle. The brain is a terrible producer of trailers.",
-    author: 'Samira',
+      "The dreams I remember, I can never remember what they smelled like. Even my most vivid dreams—I can feel everything years later, except zero smell.",
+    author: null,
   },
   {
     id: 'entry-10',
     content:
-      "We keep waiting for some official signal that the real part of life has started. Usually it's already happening on an ordinary Wednesday while you're washing two coffee mugs.",
+      "Found a crumpled 20 in a winter coat I hadn't worn in a year. Feels like past me left a tiny survival tip.",
+    author: null,
+  },
+  {
+    id: 'entry-11',
+    content:
+      'Half of being awake at 2 AM is losing an argument you completely made up in your own head while staring at the ceiling.',
+    author: 'nina',
+  },
+  {
+    id: 'entry-12',
+    content:
+      "A fish's natural state is underwater, so the only time a fish is technically wet is when it's out in the air.",
     author: null,
   },
 ];

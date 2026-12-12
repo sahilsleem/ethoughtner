@@ -425,10 +425,8 @@ export async function exportThoughtAsImage(
   const totalLines = wrapped.reduce((sum, lines) => sum + lines.length, 0);
   const proseHeight =
     totalLines * lineHeight + Math.max(0, wrapped.length - 1) * paragraphGap;
-  const attrHeight = 70;
-  const totalBlockHeight = proseHeight + attrHeight;
 
-  let cursorY = (height - totalBlockHeight) * 0.48 + fontSize * 0.85;
+  let cursorY = (height - proseHeight) * 0.48 + fontSize * 0.85;
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
@@ -446,13 +444,14 @@ export async function exportThoughtAsImage(
     }
   }
 
-  // Italic attribution centered below quote
+  // 6. Upright sans-serif attribution anchored on the lower-left edge
   const attribution = page.author ? `— ${page.author}` : '— Anonymous';
+  ctx.textAlign = 'left';
   ctx.fillStyle = palette.muted;
-  ctx.font = `italic 400 ${Math.max(24, Math.round(fontSize * 0.72))}px Newsreader, Georgia, serif`;
-  ctx.fillText(attribution, centerX, cursorY + 24);
+  ctx.font = '500 22px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText(attribution, 218, height - 48);
 
-  // 6. Subtle site signature in bottom-right corner ("✦ ethoughtner")
+  // 7. Subtle site signature in bottom-right corner ("✦ ethoughtner")
   ctx.textAlign = 'right';
   const brandX = width - 64;
   const brandY = height - 48;
