@@ -106,6 +106,9 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [wormsignTrigger, setWormsignTrigger] = useState(0);
   const [isGalleryEntering, setIsGalleryEntering] = useState(false);
+  const [isLandingScrolled, setIsLandingScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [isScrollingActive, setIsScrollingActive] = useState(false);
 
   // Temporary local draft state — anonymous by default
   const [draftContent, setDraftContent] = useState('');
@@ -113,6 +116,7 @@ export default function App() {
   const [authorName, setAuthorName] = useState('');
 
   const toastTimerRef = useRef<number | null>(null);
+  const scrollIdleTimerRef = useRef<number | null>(null);
   const mobileFeedRef = useRef<HTMLDivElement | null>(null);
   const programmaticScrollUntilRef = useRef<number>(0);
   const [writeReturnMode, setWriteReturnMode] = useState<'landing' | 'read'>('read');
@@ -138,7 +142,7 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#1d1915' : '#f5ecdc');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#181614' : '#f4f1ee');
     }
     try {
       window.localStorage.setItem(STORAGE_THEME_KEY, theme);
@@ -164,9 +168,49 @@ export default function App() {
   }, [savedPages]);
 
   useEffect(() => {
+    if (mode !== 'landing') {
+      setIsLandingScrolled(false);
+      setScrollProgress(0);
+      setIsScrollingActive(false);
+      return;
+    }
+
+    const handleLandingScroll = () => {
+      const y = window.scrollY;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      setIsLandingScrolled(y > 24);
+      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
+      setIsScrollingActive(true);
+
+      if (scrollIdleTimerRef.current !== null) {
+        window.clearTimeout(scrollIdleTimerRef.current);
+      }
+      scrollIdleTimerRef.current = window.setTimeout(() => {
+        setIsScrollingActive(false);
+        scrollIdleTimerRef.current = null;
+      }, 900);
+    };
+
+    handleLandingScroll();
+    window.addEventListener('scroll', handleLandingScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleLandingScroll);
+      if (scrollIdleTimerRef.current !== null) {
+        window.clearTimeout(scrollIdleTimerRef.current);
+      }
+    };
+  }, [mode]);
+
+  useEffect(() => {
     return () => {
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
+      }
+      if (scrollIdleTimerRef.current !== null) {
+        window.clearTimeout(scrollIdleTimerRef.current);
       }
     };
   }, []);
@@ -412,7 +456,9 @@ export default function App() {
       )}
 
       {/* Top editorial header */}
-      <header className="site-header">
+      <header
+        className={`site-header${mode === 'landing' && isLandingScrolled ? ' is-scrolled' : ''}`}
+      >
         <button
           type="button"
           className="site-wordmark"
@@ -580,6 +626,19 @@ export default function App() {
               )}
             </section>
           )}
+        </div>
+      )}
+
+      {/* Whisper-thin aesthetic overlay scroll indicator on landing */}
+      {mode === 'landing' && (
+        <div
+          className={`aesthetic-scroll-track${isScrollingActive ? ' is-active' : ''}`}
+          aria-hidden="true"
+        >
+          <span
+            className="aesthetic-scroll-thumb"
+            style={{ top: `${scrollProgress * 84}%` }}
+          />
         </div>
       )}
 

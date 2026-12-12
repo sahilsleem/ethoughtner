@@ -250,9 +250,9 @@ function drawDuneMouse(
   const walkRock = Math.sin(stepAngle) * 0.028 * strideBlend;
   ctx.rotate(-0.02 + walkRock + slopeTilt);
 
-  const bodyFill = isDark ? 'rgba(232, 159, 76, 0.54)' : 'rgba(116, 72, 32, 0.46)';
-  const farLegFill = isDark ? 'rgba(232, 159, 76, 0.36)' : 'rgba(116, 72, 32, 0.3)';
-  const rimStroke = isDark ? 'rgba(250, 224, 180, 0.4)' : 'rgba(252, 248, 240, 0.34)';
+  const bodyFill = isDark ? 'rgba(214, 180, 138, 0.52)' : 'rgba(97, 89, 81, 0.46)';
+  const farLegFill = isDark ? 'rgba(214, 180, 138, 0.34)' : 'rgba(97, 89, 81, 0.3)';
+  const rimStroke = isDark ? 'rgba(244, 239, 232, 0.36)' : 'rgba(250, 248, 245, 0.42)';
 
   // Long sweeping curved tail swaying smoothly as the mouse walks
   const tailSway = Math.sin(t * 2.8 + stepAngle * 0.5) * 1.8;
@@ -601,104 +601,81 @@ export function DeskAmbientCanvas({
       const pxShift = (pointerNormX - 0.5) * 24;
       ctx.clearRect(0, 0, width, height);
 
-      const isPortrait = height > width * 1.25;
-      const haloBreath = landingActive ? 1 + Math.sin(t * 0.95) * 0.14 : 1;
+      // Keep landing crisp pure off-white/charcoal while read/write/preview share soft sky + dune motion
+      if (landingActive) {
+        return;
+      }
 
-      // 1. Arrakis Sky: Daylight Sun Halo OR Night Twin Moons & Stars
+      const isPortrait = height > width * 1.25;
+
+      // 1. Morning Sky Wash / Twilight Sky matching landing aesthetic
       if (isDark) {
-        // Desert stars
         for (const s of stars) {
-          const twinkle = 0.45 + 0.55 * Math.sin(t * (landingActive ? 1.7 : 1.1) + s.phase);
+          const twinkle = 0.45 + 0.55 * Math.sin(t * 1.1 + s.phase);
           ctx.beginPath();
           ctx.arc(
             s.xRatio * width + pxShift * 0.12,
             s.yRatio * height,
-            s.r * (landingActive ? 1.12 : 1),
+            s.r,
             0,
             Math.PI * 2
           );
-          ctx.fillStyle = `rgba(250, 238, 212, ${s.alpha * twinkle * (landingActive ? 1.2 : 1)})`;
+          ctx.fillStyle = `rgba(244, 239, 232, ${s.alpha * twinkle})`;
           ctx.fill();
         }
 
-        // Subtle warm sapho/spice sky veil when landing is open
-        if (landingActive) {
-          const veil = ctx.createRadialGradient(
-            width * 0.5,
-            height * 0.44,
-            10,
-            width * 0.5,
-            height * 0.44,
-            Math.max(width, height) * 0.55
-          );
-          veil.addColorStop(0, `rgba(232, 159, 76, ${0.06 + Math.sin(t * 0.8) * 0.025})`);
-          veil.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = veil;
-          ctx.fillRect(0, 0, width, height);
-        }
-
-        // First Moon (larger warm amber crescent)
         drawCrescentMoon(
           ctx,
           width * 0.15 + pxShift * 0.2,
           height * (isPortrait ? 0.135 : 0.2),
           Math.min(24, Math.max(16, width * 0.018)),
           -0.45,
-          'rgba(232, 168, 92, 0.44)',
-          `rgba(232, 168, 92, ${0.14 * haloBreath})`
+          'rgba(214, 180, 138, 0.42)',
+          'rgba(214, 180, 138, 0.13)'
         );
 
-        // Second Moon (smaller pale silver-sand companion)
         drawCrescentMoon(
           ctx,
           width * 0.22 + pxShift * 0.16,
           height * (isPortrait ? 0.1 : 0.14),
           Math.min(13, Math.max(9, width * 0.01)),
           0.35,
-          'rgba(236, 224, 202, 0.36)',
-          `rgba(236, 224, 202, ${0.1 * haloBreath})`
+          'rgba(240, 234, 224, 0.32)',
+          'rgba(240, 234, 224, 0.09)'
         );
       } else {
-        // Pale hazy Arrakis desert sun low in the upper-left sky
+        // Subtle morning sky haze echoing the landing hero
+        const mistGrad = ctx.createRadialGradient(
+          width * 0.24 + pxShift * 0.2,
+          height * 0.16,
+          10,
+          width * 0.24 + pxShift * 0.2,
+          height * 0.16,
+          Math.max(width, height) * 0.52
+        );
+        mistGrad.addColorStop(0, 'rgba(214, 224, 235, 0.42)');
+        mistGrad.addColorStop(0.55, 'rgba(236, 225, 214, 0.18)');
+        mistGrad.addColorStop(1, 'rgba(244, 241, 238, 0)');
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(0, 0, width, height);
+
         const sunX = width * 0.16 + pxShift * 0.18;
         const sunY = height * (isPortrait ? 0.14 : 0.22);
         const sunR = Math.min(34, Math.max(22, width * 0.026));
 
-        const sunHalo = ctx.createRadialGradient(
-          sunX,
-          sunY,
-          sunR * 0.4,
-          sunX,
-          sunY,
-          sunR * 4.1 * haloBreath
-        );
-        sunHalo.addColorStop(0, 'rgba(255, 251, 240, 0.76)');
-        sunHalo.addColorStop(0.45, 'rgba(238, 202, 148, 0.25)');
-        sunHalo.addColorStop(1, 'rgba(245, 236, 220, 0)');
+        const sunHalo = ctx.createRadialGradient(sunX, sunY, sunR * 0.4, sunX, sunY, sunR * 3.8);
+        sunHalo.addColorStop(0, 'rgba(255, 252, 248, 0.85)');
+        sunHalo.addColorStop(0.5, 'rgba(240, 218, 198, 0.22)');
+        sunHalo.addColorStop(1, 'rgba(244, 241, 238, 0)');
         ctx.fillStyle = sunHalo;
         ctx.beginPath();
-        ctx.arc(sunX, sunY, sunR * 4.1 * haloBreath, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, sunR * 3.8, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 250, 236, 0.58)';
+        ctx.fillStyle = 'rgba(255, 252, 247, 0.65)';
         ctx.fill();
-
-        if (landingActive) {
-          const veil = ctx.createRadialGradient(
-            width * 0.5,
-            height * 0.46,
-            10,
-            width * 0.5,
-            height * 0.46,
-            Math.max(width, height) * 0.55
-          );
-          veil.addColorStop(0, `rgba(255, 250, 240, ${0.22 + Math.sin(t * 0.85) * 0.06})`);
-          veil.addColorStop(1, 'rgba(245, 236, 220, 0)');
-          ctx.fillStyle = veil;
-          ctx.fillRect(0, 0, width, height);
-        }
       }
 
       // Sweeping silky wind currents across the open desert (richer during landing)
@@ -774,10 +751,10 @@ export function DeskAmbientCanvas({
         0.6,
         t,
         pxShift * 0.35,
-        isDark ? 'rgba(54, 46, 38, 0.45)' : 'rgba(225, 206, 176, 0.52)',
-        isDark ? 'rgba(26, 22, 18, 0.3)' : 'rgba(234, 218, 192, 0.25)',
-        isDark ? 'rgba(232, 159, 76, 0.16)' : 'rgba(176, 124, 68, 0.2)',
-        isDark ? 'rgba(10, 8, 6, 0.28)' : 'rgba(146, 104, 58, 0.12)',
+        isDark ? 'rgba(48, 42, 38, 0.42)' : 'rgba(229, 222, 215, 0.56)',
+        isDark ? 'rgba(24, 21, 19, 0.28)' : 'rgba(236, 230, 224, 0.24)',
+        isDark ? 'rgba(214, 180, 138, 0.14)' : 'rgba(138, 124, 110, 0.18)',
+        isDark ? 'rgba(10, 8, 6, 0.26)' : 'rgba(120, 108, 96, 0.09)',
         wormBumpX,
         wormBumpAmp,
         false
@@ -790,10 +767,10 @@ export function DeskAmbientCanvas({
         2.4,
         t,
         pxShift * 0.65,
-        isDark ? 'rgba(46, 39, 32, 0.64)' : 'rgba(220, 198, 165, 0.64)',
-        isDark ? 'rgba(22, 18, 15, 0.74)' : 'rgba(232, 214, 184, 0.58)',
-        isDark ? 'rgba(232, 159, 76, 0.26)' : 'rgba(169, 99, 40, 0.28)',
-        isDark ? 'rgba(10, 8, 6, 0.32)' : 'rgba(138, 94, 48, 0.14)',
+        isDark ? 'rgba(40, 35, 31, 0.64)' : 'rgba(224, 216, 208, 0.68)',
+        isDark ? 'rgba(20, 18, 16, 0.74)' : 'rgba(234, 228, 222, 0.56)',
+        isDark ? 'rgba(214, 180, 138, 0.22)' : 'rgba(123, 111, 98, 0.24)',
+        isDark ? 'rgba(10, 8, 6, 0.3)' : 'rgba(110, 98, 86, 0.1)',
         null,
         0,
         false
@@ -806,17 +783,17 @@ export function DeskAmbientCanvas({
         4.3,
         t,
         pxShift,
-        isDark ? 'rgba(36, 30, 24, 0.8)' : 'rgba(228, 210, 182, 0.75)',
-        isDark ? 'rgba(20, 17, 14, 0.92)' : 'rgba(238, 224, 200, 0.88)',
-        isDark ? 'rgba(232, 159, 76, 0.18)' : 'rgba(169, 99, 40, 0.2)',
-        isDark ? 'rgba(8, 6, 4, 0.3)' : 'rgba(132, 90, 46, 0.11)',
+        isDark ? 'rgba(32, 28, 25, 0.8)' : 'rgba(230, 224, 218, 0.78)',
+        isDark ? 'rgba(18, 16, 14, 0.92)' : 'rgba(240, 236, 231, 0.88)',
+        isDark ? 'rgba(214, 180, 138, 0.16)' : 'rgba(123, 111, 98, 0.18)',
+        isDark ? 'rgba(8, 6, 4, 0.28)' : 'rgba(105, 94, 82, 0.08)',
         null,
         0,
         true
       );
 
-      // 4. Wind-blown sand wisps & cinnamon-amber spice glints
-      const wispRgb = isDark ? '232, 159, 76' : '156, 98, 42';
+      // 4. Wind-blown wisps & warm paper dust glints
+      const wispRgb = isDark ? '214, 180, 138' : '123, 111, 98';
       for (const w of wisps) {
         if (!reducedMotion) {
           w.x += w.speed * dt;
@@ -839,7 +816,7 @@ export function DeskAmbientCanvas({
         ctx.stroke();
       }
 
-      const spiceRgb = isDark ? '244, 188, 120' : '188, 108, 38';
+      const spiceRgb = isDark ? '232, 198, 154' : '138, 116, 96';
       for (const g of spiceGlints) {
         if (!reducedMotion) {
           const speedBoost = landingActive ? 1.45 : 1;
