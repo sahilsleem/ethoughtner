@@ -82,10 +82,16 @@ function countContributors(pages: BookPage[]): number {
   return named.size + anonymousCount;
 }
 
+function readIsMobile(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(max-width: 640px)').matches;
+}
+
 export default function App() {
   const [pages, setPages] = useState<BookPage[]>(INITIAL_PAGES);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [mode, setMode] = useState<BookMode>('read');
+  const [isMobile, setIsMobile] = useState<boolean>(readIsMobile);
   const [transitionState, setTransitionState] = useState<{
     key: number;
     direction: TurnDirection;
@@ -114,6 +120,14 @@ export default function App() {
   const resolvedAuthor = isAnonymous ? null : authorName.trim() || null;
   const isCurrentSaved =
     mode === 'read' && savedPages.some((item) => item.id === currentPage.id);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 640px)');
+    const handleChange = () => setIsMobile(mq.matches);
+    handleChange();
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -341,7 +355,7 @@ export default function App() {
         </button>
 
         <div className="top-utilities" aria-label="Site utilities">
-          {mode === 'read' && (
+          {!isMobile && mode === 'read' && (
             <button
               type="button"
               className="desk-pill desk-pill--accent"
@@ -354,15 +368,17 @@ export default function App() {
             </button>
           )}
 
-          <button
-            type="button"
-            className="desk-pill"
-            onClick={() => setIsSavedDrawerOpen(true)}
-            aria-label="Open saved thoughts"
-          >
-            <BookmarksShelfIcon />
-            <span>Saved</span>
-          </button>
+          {!isMobile && (
+            <button
+              type="button"
+              className="desk-pill"
+              onClick={() => setIsSavedDrawerOpen(true)}
+              aria-label="Open saved thoughts"
+            >
+              <BookmarksShelfIcon />
+              <span>Saved</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -480,6 +496,32 @@ export default function App() {
               <ArrowRightIcon />
             </button>
           </nav>
+        )}
+
+        {isMobile && (
+          <div className="mobile-utility-row" aria-label="Thought tools">
+            {mode === 'read' && (
+              <button
+                type="button"
+                className="mobile-utility-btn"
+                onClick={handleExportImage}
+                disabled={isExportingImage}
+                aria-label="Save thought as image"
+              >
+                <ImageSaveIcon />
+                <span>Save image</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="mobile-utility-btn"
+              onClick={() => setIsSavedDrawerOpen(true)}
+              aria-label="Open saved thoughts"
+            >
+              <BookmarksShelfIcon />
+              <span>Saved</span>
+            </button>
+          </div>
         )}
       </footer>
 

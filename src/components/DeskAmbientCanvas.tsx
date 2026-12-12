@@ -662,10 +662,10 @@ export function DeskAmbientCanvas({
       // 3. Three Sculpted Dune Layers (lowered gracefully on tall portrait mobile screens)
       const isPortrait = height > width * 1.25;
       const scaleH = Math.min(1.2, Math.max(0.65, height / 760));
-      const farBase = isPortrait ? 0.80 : 0.74;
-      const midBase = isPortrait ? 0.86 : 0.81;
-      const nearBase = isPortrait ? 0.92 : 0.89;
-      const duneScale = isPortrait ? scaleH * 0.68 : scaleH;
+      const farBase = isPortrait ? 0.84 : 0.74;
+      const midBase = isPortrait ? 0.89 : 0.81;
+      const nearBase = isPortrait ? 0.94 : 0.89;
+      const duneScale = isPortrait ? scaleH * 0.56 : scaleH;
 
       drawSculptedDune(
         farBase,
