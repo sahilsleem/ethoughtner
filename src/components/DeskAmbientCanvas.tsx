@@ -568,6 +568,8 @@ export function DeskAmbientCanvas({
       const pxShift = (pointerNormX - 0.5) * 24;
       ctx.clearRect(0, 0, width, height);
 
+      const isPortrait = height > width * 1.25;
+
       // 1. Arrakis Sky: Daylight Sun Halo OR Night Twin Moons & Stars
       if (isDark) {
         // Desert stars
@@ -589,7 +591,7 @@ export function DeskAmbientCanvas({
         drawCrescentMoon(
           ctx,
           width * 0.15 + pxShift * 0.2,
-          height * 0.2,
+          height * (isPortrait ? 0.135 : 0.2),
           Math.min(24, Math.max(16, width * 0.018)),
           -0.45,
           'rgba(232, 168, 92, 0.42)',
@@ -600,7 +602,7 @@ export function DeskAmbientCanvas({
         drawCrescentMoon(
           ctx,
           width * 0.22 + pxShift * 0.16,
-          height * 0.14,
+          height * (isPortrait ? 0.1 : 0.14),
           Math.min(13, Math.max(9, width * 0.01)),
           0.35,
           'rgba(236, 224, 202, 0.34)',
@@ -609,7 +611,7 @@ export function DeskAmbientCanvas({
       } else {
         // Pale hazy Arrakis desert sun low in the upper-left sky
         const sunX = width * 0.16 + pxShift * 0.18;
-        const sunY = height * 0.22;
+        const sunY = height * (isPortrait ? 0.14 : 0.22);
         const sunR = Math.min(34, Math.max(22, width * 0.026));
 
         const sunHalo = ctx.createRadialGradient(sunX, sunY, sunR * 0.4, sunX, sunY, sunR * 3.8);
@@ -659,13 +661,12 @@ export function DeskAmbientCanvas({
         ? Math.sin(wormsign.progress * Math.PI) * 11
         : 0;
 
-      // 3. Three Sculpted Dune Layers (lowered gracefully on tall portrait mobile screens)
-      const isPortrait = height > width * 1.25;
+      // 3. Three Sculpted Dune Layers (balanced for portrait mobile screens)
       const scaleH = Math.min(1.2, Math.max(0.65, height / 760));
-      const farBase = isPortrait ? 0.84 : 0.74;
-      const midBase = isPortrait ? 0.89 : 0.81;
-      const nearBase = isPortrait ? 0.94 : 0.89;
-      const duneScale = isPortrait ? scaleH * 0.56 : scaleH;
+      const farBase = isPortrait ? 0.81 : 0.74;
+      const midBase = isPortrait ? 0.87 : 0.81;
+      const nearBase = isPortrait ? 0.93 : 0.89;
+      const duneScale = isPortrait ? scaleH * 0.62 : scaleH;
 
       drawSculptedDune(
         farBase,

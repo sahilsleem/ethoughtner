@@ -484,6 +484,7 @@ export default function App() {
               <section key={pageItem.id} className="mobile-snap-page">
                 <BookReaderPage
                   page={pageItem}
+                  pageIndex={idx}
                   totalThoughts={totalPages}
                   totalPeople={totalPeople}
                   isLastPage={idx === totalPages - 1}
@@ -507,6 +508,12 @@ export default function App() {
                     })();
                   }}
                   onOpenSaved={() => setIsSavedDrawerOpen(true)}
+                  onJumpToPage={(targetIdx) => {
+                    if (targetIdx === idx) return;
+                    triggerTransition(targetIdx > idx ? 'forward' : 'backward');
+                    setCurrentIndex(targetIdx);
+                    scrollMobileFeedToIndex(targetIdx, 'smooth');
+                  }}
                 />
               </section>
             ))}
