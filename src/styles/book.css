@@ -210,10 +210,53 @@
 
 /* Opening landing intro */
 .landing-shell {
-  max-width: 720px;
+  width: fit-content;
+  max-width: 100%;
   margin: 0 auto;
-  text-align: center;
   align-items: center;
+}
+
+.landing-editorial {
+  position: relative;
+  padding-left: clamp(1rem, 2.4vw, 1.55rem);
+  text-align: left;
+}
+
+.landing-thread {
+  position: absolute;
+  left: 0;
+  top: 0.25rem;
+  bottom: 0.35rem;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--edge-strong) 18%,
+    var(--accent) 52%,
+    var(--edge-strong) 86%,
+    transparent
+  );
+  transform-origin: top center;
+  transform: scaleY(0);
+  opacity: 0;
+  animation: threadDraw 1050ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+}
+
+@keyframes threadDraw {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 0.72;
+  }
+}
+
+.landing-text-group {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.95rem, 2.5dvh, 1.4rem);
 }
 
 .landing-line {
@@ -226,11 +269,11 @@
 }
 
 .landing-reveal--1 {
-  animation-delay: 120ms;
+  animation-delay: 140ms;
 }
 
 .landing-reveal--2 {
-  animation-delay: 280ms;
+  animation-delay: 300ms;
 }
 
 .landing-reveal--3 {
@@ -242,7 +285,7 @@
 }
 
 .landing-reveal--5 {
-  animation-delay: 1020ms;
+  animation-delay: 980ms;
 }
 
 @keyframes landingInkFade {
@@ -258,63 +301,71 @@
   }
 }
 
-.landing-statement {
-  margin: 0 0 clamp(0.9rem, 2.5dvh, 1.4rem);
-  font-size: clamp(1.04rem, 0.96rem + 0.38vw, 1.24rem);
-  line-height: 1.66;
+.landing-copy-block {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.02rem, 0.94rem + 0.34vw, 1.18rem);
+  font-weight: 400;
+  line-height: 1.68;
   color: var(--ink);
 }
 
-.landing-brand {
+.landing-actions {
+  margin-top: clamp(1.35rem, 3.2dvh, 1.95rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.65rem 1.25rem;
+}
+
+.landing-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.3rem 0.65rem;
+  margin-left: -0.65rem;
+  font-family: var(--font-serif);
+  font-size: clamp(0.96rem, 0.9rem + 0.25vw, 1.06rem);
+  font-weight: 400;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.landing-enter svg {
+  width: 14px;
+  height: 14px;
   color: var(--accent-dark);
-  font-weight: 500;
+  animation: arrowBeckon 2.6s ease-in-out infinite;
+  transition: transform 200ms ease;
 }
 
-.landing-privacy {
-  margin: 0;
-  font-size: clamp(0.98rem, 0.92rem + 0.3vw, 1.16rem);
-  line-height: 1.68;
-  color: var(--ink-secondary);
+.landing-enter:hover {
+  background: var(--control-bg);
+  border-color: var(--edge);
+  color: var(--accent-dark);
 }
 
-.landing-horizon-mark {
-  display: inline-block;
-  font-size: 0.7rem;
-  color: var(--accent);
-  opacity: 0;
-  animation:
-    landingInkFade 600ms ease 860ms forwards,
-    spicePulse 3.6s ease-in-out 1.45s infinite;
+.landing-enter:hover svg {
+  animation: none;
+  transform: translateX(3.5px);
 }
 
-@keyframes spicePulse {
+@keyframes arrowBeckon {
   0%,
   100% {
-    opacity: 0.55;
-    transform: scale(0.94);
+    transform: translateX(0);
   }
   50% {
-    opacity: 1;
-    transform: scale(1.12);
+    transform: translateX(3px);
   }
-}
-
-.landing-horizon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  width: min(210px, 58%);
-  margin: clamp(1.3rem, 3.2dvh, 1.95rem) auto 0;
-}
-
-.landing-horizon-line {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--edge-strong), transparent);
-  transform: scaleX(0);
-  opacity: 0;
-  animation: horizonExpand 850ms cubic-bezier(0.22, 1, 0.36, 1) 800ms forwards;
 }
 
 /* Gallery opening entrance animation when Start reading is clicked */
@@ -358,155 +409,9 @@
   }
 }
 
-@keyframes horizonExpand {
-  from {
-    transform: scaleX(0);
-    opacity: 0;
-  }
-  to {
-    transform: scaleX(1);
-    opacity: 0.85;
-  }
-}
-
-.landing-actions {
-  margin-top: clamp(1.35rem, 3.4dvh, 2rem);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.9rem 1.5rem;
-}
-
-.landing-enter {
-  position: relative;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background: linear-gradient(
-    135deg,
-    rgba(169, 99, 40, 0.14),
-    rgba(169, 99, 40, 0.05)
-  );
-  border: 1px solid rgba(169, 99, 40, 0.36);
-  border-radius: 999px;
-  padding: 0.62rem 1.35rem 0.62rem 1.45rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.08rem, 1rem + 0.3vw, 1.24rem);
-  font-weight: 500;
-  color: var(--ink);
-  letter-spacing: 0.015em;
-  box-shadow:
-    0 8px 22px -10px rgba(136, 77, 28, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  cursor: pointer;
-  transition:
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease,
-    color 200ms ease;
-}
-
-.landing-enter::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 20%,
-    rgba(255, 250, 240, 0.42) 50%,
-    transparent 80%
-  );
-  transform: translateX(-130%);
-  animation: buttonSheen 5.2s ease-in-out 1.6s infinite;
-  pointer-events: none;
-}
-
-@keyframes buttonSheen {
-  0%,
-  58% {
-    transform: translateX(-130%);
-  }
-  82%,
-  100% {
-    transform: translateX(130%);
-  }
-}
-
-html[data-theme='dark'] .landing-enter {
-  background: linear-gradient(
-    135deg,
-    rgba(232, 159, 76, 0.18),
-    rgba(232, 159, 76, 0.06)
-  );
-  border-color: rgba(232, 159, 76, 0.38);
-  box-shadow:
-    0 10px 24px -10px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 224, 180, 0.12);
-}
-
-html[data-theme='dark'] .landing-enter::before {
-  background: linear-gradient(
-    105deg,
-    transparent 20%,
-    rgba(255, 224, 180, 0.18) 50%,
-    transparent 80%
-  );
-}
-
-.landing-enter svg {
-  width: 14px;
-  height: 14px;
-  color: var(--accent-dark);
-  animation: arrowBeckon 2.6s ease-in-out infinite;
-  transition: transform 200ms ease;
-}
-
-.landing-enter:hover {
-  transform: translateY(-1px);
-  color: var(--accent-dark);
-  border-color: var(--accent);
-  box-shadow:
-    0 12px 26px -10px rgba(136, 77, 28, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
-}
-
-html[data-theme='dark'] .landing-enter:hover {
-  border-color: var(--accent);
-  box-shadow:
-    0 12px 28px -10px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(255, 224, 180, 0.2);
-}
-
-.landing-enter:active {
-  transform: translateY(0);
-}
-
-.landing-enter:hover svg {
-  animation: none;
-  transform: translateX(3.5px);
-}
-
-@keyframes arrowBeckon {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(3px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .landing-reveal,
-  .landing-horizon-line,
-  .landing-horizon-mark,
-  .landing-enter::before,
+  .landing-thread,
   .landing-enter svg,
   .thought-canvas.gallery-enter .entry-eyebrow,
   .thought-canvas.gallery-enter .prose,
@@ -1216,36 +1121,41 @@ html[data-theme='dark'] .landing-enter:hover {
   }
 
   .thought-canvas--landing {
-    padding: 0.75rem 0.75rem clamp(3.2rem, 11vh, 5.2rem);
+    padding: 0.75rem 0.25rem clamp(3.2rem, 11vh, 5.2rem);
   }
 
   .landing-shell {
-    padding: 0 0.15rem;
+    padding: 0;
   }
 
-  .landing-statement {
-    margin-bottom: 0.9rem;
-    font-size: clamp(0.8rem, 3.4vw, 0.96rem);
-    line-height: 1.65;
+  .landing-editorial {
+    padding-left: 0.85rem;
   }
 
-  .landing-privacy {
-    font-size: clamp(0.78rem, 3.3vw, 0.94rem);
+  .landing-text-group {
+    gap: 0.9rem;
+  }
+
+  .landing-copy-block {
+    font-size: clamp(0.79rem, 3.3vw, 0.92rem);
     line-height: 1.66;
   }
 
-  .landing-horizon {
-    margin-top: 1.15rem;
-  }
-
   .landing-actions {
-    margin-top: 1.2rem;
-    gap: 0.75rem 1.2rem;
+    margin-top: 1.15rem;
+    gap: 0.65rem 1.05rem;
   }
 
   .landing-enter {
-    padding: 0.55rem 1.2rem 0.55rem 1.3rem;
-    font-size: 1.06rem;
+    padding: 0.24rem 0.45rem;
+    margin-left: -0.45rem;
+    font-size: 0.82rem;
+    gap: 0.35rem;
+  }
+
+  .landing-enter svg {
+    width: 12px;
+    height: 12px;
   }
 
   .entry-shell {
