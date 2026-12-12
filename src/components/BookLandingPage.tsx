@@ -15,21 +15,21 @@ export function BookLandingPage({
         <span className="tally-mark landing-star" aria-hidden="true">
           ✦
         </span>
-        No names · No likes · Just honest pages
+        No names · No tracking · Nothing recorded
       </p>
 
       <h1 className="landing-title landing-reveal landing-reveal--2">
-        Some thoughts were never meant for a timeline.
+        A digital gallery for the things you can’t share with other people.
       </h1>
 
       <p className="landing-lead landing-reveal landing-reveal--3">
-        The 2 a.m. truths. The quiet realizations you carry alone.
+        Just random thoughts you want to let out without anyone knowing it was you.
       </p>
 
       <p className="landing-sub landing-reveal landing-reveal--4">
-        <strong>ethoughtner</strong> is a shared notebook in open sand — read
-        what strangers left behind, save the lines that stay with you, or leave
-        one of your own without signing a name.
+        ethoughtner lets you read what other people shared and leave your own
+        thoughts too. Nothing is recorded. No names are revealed, not who wrote
+        it, and not where it was written from.
       </p>
 
       <div className="landing-horizon landing-reveal--rule" aria-hidden="true">
