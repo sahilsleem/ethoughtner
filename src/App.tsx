@@ -111,6 +111,8 @@ export default function App() {
   const [authorName, setAuthorName] = useState('');
 
   const toastTimerRef = useRef<number | null>(null);
+  const mobileFeedRef = useRef<HTMLDivElement | null>(null);
+  const programmaticScrollUntilRef = useRef<number>(0);
 
   const totalPages = pages.length;
   const totalPeople = countContributors(pages);
@@ -118,8 +120,8 @@ export default function App() {
   const isFirstPage = currentIndex === 0;
   const isLastPage = currentIndex === totalPages - 1;
   const resolvedAuthor = isAnonymous ? null : authorName.trim() || null;
-  const isCurrentSaved =
-    mode === 'read' && savedPages.some((item) => item.id === currentPage.id);
+  const savedIdSet = new Set(savedPages.map((item) => item.id));
+  const isCurrentSaved = mode === 'read' && savedIdSet.has(currentPage.id);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 640px)');
@@ -190,6 +192,44 @@ export default function App() {
     [soundEnabled]
   );
 
+  const scrollMobileFeedToIndex = useCallback(
+    (index: number, behavior: ScrollBehavior = 'smooth') => {
+      const feed = mobileFeedRef.current;
+      if (!feed) return;
+      const targetEl = feed.children.item(index) as HTMLElement | null;
+      if (!targetEl) return;
+      programmaticScrollUntilRef.current = performance.now() + 650;
+      targetEl.scrollIntoView({ behavior, block: 'start' });
+    },
+    []
+  );
+
+  // Align mobile feed scroll position when returning to read mode or switching to mobile
+  useEffect(() => {
+    if (isMobile && mode === 'read') {
+      const id = window.requestAnimationFrame(() => {
+        scrollMobileFeedToIndex(currentIndex, 'instant' as ScrollBehavior);
+      });
+      return () => window.cancelAnimationFrame(id);
+    }
+  }, [isMobile, mode, scrollMobileFeedToIndex]);
+
+  const handleMobileFeedScroll = useCallback(() => {
+    const feed = mobileFeedRef.current;
+    if (!feed || feed.clientHeight <= 0) return;
+
+    const rawIndex = Math.round(feed.scrollTop / feed.clientHeight);
+    const nextIndex = Math.max(0, Math.min(totalPages - 1, rawIndex));
+
+    if (nextIndex !== currentIndex) {
+      const now = performance.now();
+      if (now > programmaticScrollUntilRef.current && soundEnabled) {
+        playPageTurnSound(nextIndex > currentIndex ? 'forward' : 'backward');
+      }
+      setCurrentIndex(nextIndex);
+    }
+  }, [totalPages, currentIndex, soundEnabled]);
+
   const goToPrevious = useCallback(() => {
     if (isFirstPage) return;
     triggerTransition('backward');
@@ -211,7 +251,10 @@ export default function App() {
     setWormsignTrigger((prev) => prev + 1);
     triggerTransition(direction);
     setCurrentIndex(nextIndex);
-  }, [totalPages, currentIndex, triggerTransition]);
+    if (isMobile) {
+      scrollMobileFeedToIndex(nextIndex, 'smooth');
+    }
+  }, [totalPages, currentIndex, triggerTransition, isMobile, scrollMobileFeedToIndex]);
 
   useEffect(() => {
     if (mode !== 'read' || isSavedDrawerOpen) return;
@@ -270,14 +313,14 @@ export default function App() {
     setMode('read');
   };
 
-  const handleToggleSaveCurrent = () => {
-    if (mode !== 'read') return;
-    if (isCurrentSaved) {
-      setSavedPages((prev) => prev.filter((item) => item.id !== currentPage.id));
+  const handleToggleSavePage = (targetPage: BookPage) => {
+    const alreadySaved = savedIdSet.has(targetPage.id);
+    if (alreadySaved) {
+      setSavedPages((prev) => prev.filter((item) => item.id !== targetPage.id));
       showToast('Removed from saved');
     } else {
-      setSavedPages((prev) => [currentPage, ...prev]);
-      showToast('Entry saved');
+      setSavedPages((prev) => [targetPage, ...prev]);
+      showToast('Thought saved');
     }
   };
 
@@ -299,12 +342,22 @@ export default function App() {
       triggerTransition(direction);
       setMode('read');
       setCurrentIndex(existingIndex);
+      if (isMobile) {
+        window.requestAnimationFrame(() =>
+          scrollMobileFeedToIndex(existingIndex, 'smooth')
+        );
+      }
     } else {
       const nextIndex = pages.length;
       triggerTransition('forward');
       setPages((prev) => [...prev, saved]);
       setMode('read');
       setCurrentIndex(nextIndex);
+      if (isMobile) {
+        window.requestAnimationFrame(() =>
+          scrollMobileFeedToIndex(nextIndex, 'smooth')
+        );
+      }
     }
   };
 
@@ -336,7 +389,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Top minimal editorial header */}
+      {/* Top editorial header */}
       <header className="site-header">
         <button
           type="button"
@@ -348,6 +401,9 @@ export default function App() {
             } else if (currentIndex !== 0) {
               triggerTransition('backward');
               setCurrentIndex(0);
+              if (isMobile) {
+                scrollMobileFeedToIndex(0, 'smooth');
+              }
             }
           }}
         >
@@ -417,51 +473,75 @@ export default function App() {
 
       {/* Center reading / writing stage */}
       <div className="stage-center">
-        <section
-          key={transitionState?.key ?? 0}
-          className={`thought-canvas ${motionClass}`.trim()}
-          aria-live="polite"
-        >
-          {mode === 'read' && (
-            <BookReaderPage
-              page={currentPage}
-              totalThoughts={totalPages}
-              totalPeople={totalPeople}
-              isLastPage={isLastPage}
-              isSaved={isCurrentSaved}
-              onToggleSave={handleToggleSaveCurrent}
-              onContinueWriting={handleOpenWrite}
-            />
-          )}
+        {isMobile && mode === 'read' ? (
+          <div
+            ref={mobileFeedRef}
+            className="mobile-scroll-feed"
+            onScroll={handleMobileFeedScroll}
+            aria-label="Scroll through thoughts"
+          >
+            {pages.map((pageItem, idx) => (
+              <section key={pageItem.id} className="mobile-snap-page">
+                <BookReaderPage
+                  page={pageItem}
+                  totalThoughts={totalPages}
+                  totalPeople={totalPeople}
+                  isLastPage={idx === totalPages - 1}
+                  isSaved={savedIdSet.has(pageItem.id)}
+                  isMobile
+                  onToggleSave={() => handleToggleSavePage(pageItem)}
+                  onContinueWriting={handleOpenWrite}
+                />
+              </section>
+            ))}
+          </div>
+        ) : (
+          <section
+            key={transitionState?.key ?? 0}
+            className={`thought-canvas ${motionClass}`.trim()}
+            aria-live="polite"
+          >
+            {mode === 'read' && (
+              <BookReaderPage
+                page={currentPage}
+                totalThoughts={totalPages}
+                totalPeople={totalPeople}
+                isLastPage={isLastPage}
+                isSaved={isCurrentSaved}
+                onToggleSave={() => handleToggleSavePage(currentPage)}
+                onContinueWriting={handleOpenWrite}
+              />
+            )}
 
-          {mode === 'write' && (
-            <BookWritePage
-              totalThoughts={totalPages}
-              content={draftContent}
-              isAnonymous={isAnonymous}
-              authorName={authorName}
-              onChangeContent={setDraftContent}
-              onChangeAnonymous={setIsAnonymous}
-              onChangeAuthorName={setAuthorName}
-              onCancel={handleCancelWrite}
-              onPreview={handleOpenPreview}
-            />
-          )}
+            {mode === 'write' && (
+              <BookWritePage
+                totalThoughts={totalPages}
+                content={draftContent}
+                isAnonymous={isAnonymous}
+                authorName={authorName}
+                onChangeContent={setDraftContent}
+                onChangeAnonymous={setIsAnonymous}
+                onChangeAuthorName={setAuthorName}
+                onCancel={handleCancelWrite}
+                onPreview={handleOpenPreview}
+              />
+            )}
 
-          {mode === 'preview' && (
-            <BookPreviewPage
-              content={draftContent}
-              author={resolvedAuthor}
-              onEdit={handleBackToEdit}
-              onPublish={handlePublishPage}
-            />
-          )}
-        </section>
+            {mode === 'preview' && (
+              <BookPreviewPage
+                content={draftContent}
+                author={resolvedAuthor}
+                onEdit={handleBackToEdit}
+                onPublish={handlePublishPage}
+              />
+            )}
+          </section>
+        )}
       </div>
 
-      {/* Bottom sequential & random navigation */}
+      {/* Bottom navigation footer */}
       <footer className="stage-footer">
-        {mode === 'read' && (
+        {mode === 'read' && !isMobile && (
           <nav className="page-nav" aria-label="Entry navigation">
             <button
               type="button"
@@ -499,29 +579,43 @@ export default function App() {
         )}
 
         {isMobile && (
-          <div className="mobile-utility-row" aria-label="Thought tools">
+          <nav className="mobile-bottom-bar" aria-label="Thought navigation and tools">
             {mode === 'read' && (
-              <button
-                type="button"
-                className="mobile-utility-btn"
-                onClick={handleExportImage}
-                disabled={isExportingImage}
-                aria-label="Save thought as image"
-              >
-                <ImageSaveIcon />
-                <span>Save image</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="desk-pill"
+                  onClick={goToRandom}
+                  disabled={totalPages <= 1}
+                  aria-label="Read a random thought"
+                >
+                  <ShuffleIcon />
+                  <span>Random</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="desk-pill"
+                  onClick={handleExportImage}
+                  disabled={isExportingImage}
+                  aria-label="Save thought as image"
+                >
+                  <ImageSaveIcon />
+                  <span>Save image</span>
+                </button>
+              </>
             )}
+
             <button
               type="button"
-              className="mobile-utility-btn"
+              className="desk-pill"
               onClick={() => setIsSavedDrawerOpen(true)}
               aria-label="Open saved thoughts"
             >
               <BookmarksShelfIcon />
               <span>Saved</span>
             </button>
-          </div>
+          </nav>
         )}
       </footer>
 

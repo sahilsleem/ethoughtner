@@ -828,43 +828,75 @@
 
 @media (max-width: 640px) {
   .desk {
-    height: auto;
-    min-height: 100dvh;
-    overflow-x: hidden;
-    overflow-y: auto;
+    height: 100dvh;
+    overflow: hidden;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 1.5rem;
-    padding: 1.15rem 1.35rem max(1.5rem, env(safe-area-inset-bottom));
+    gap: 0.45rem;
+    padding: 0.9rem 1.2rem max(0.85rem, env(safe-area-inset-bottom));
   }
 
   .site-header {
     gap: 0.75rem;
-    min-height: 2.5rem;
+    min-height: 2.25rem;
   }
 
   .site-wordmark {
-    font-size: 1.5rem;
+    font-size: 1.38rem;
   }
 
   .top-utilities {
-    gap: 0.35rem;
-    margin-right: -0.4rem;
+    gap: 0.25rem;
+    margin-right: -0.35rem;
   }
 
   .desk-pill--icon {
-    min-width: 40px;
-    min-height: 40px;
-    padding: 0.45rem;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0.35rem;
   }
 
   .desk-pill svg {
-    width: 15px;
-    height: 15px;
+    width: 13.5px;
+    height: 13.5px;
   }
 
   .stage-center {
+    min-height: 0;
+    height: 100%;
+    padding: 0;
+  }
+
+  /* Native vertical scroll-snap switching between thoughts */
+  .mobile-scroll-feed {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-snap-type: y mandatory;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .mobile-scroll-feed::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-snap-page {
+    width: 100%;
+    min-height: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
     align-items: center;
-    padding: 1.25rem 0 2.25rem;
+    padding: 0.75rem 0 2.75rem;
+  }
+
+  .thought-canvas {
+    height: 100%;
+    overflow-y: auto;
+    justify-content: center;
+    padding-bottom: 1.5rem;
   }
 
   .entry-shell {
@@ -873,65 +905,61 @@
   }
 
   .entry-eyebrow {
-    margin-bottom: 1.35rem;
+    margin-bottom: 1rem;
   }
 
   .collection-tally {
-    font-size: 0.94rem;
+    font-size: 0.86rem;
   }
 
   .prose {
-    font-size: clamp(1.24rem, 5vw, 1.38rem);
-    line-height: 1.72;
+    font-size: clamp(1.06rem, 4.1vw, 1.16rem);
+    line-height: 1.66;
   }
 
   .entry-meta-row {
-    margin-top: 1.5rem;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
+    margin-top: 1.15rem;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
   .page-attribution {
-    font-size: 1.02rem;
-  }
-
-  .entry-actions {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.65rem;
+    font-size: 0.92rem;
+    text-align: right;
   }
 
   .quiet-action {
-    justify-content: center;
-    min-height: 42px;
-    padding: 0.55rem 0.85rem;
-    font-size: 0.9rem;
-    background: var(--control-bg);
-    border-color: var(--edge);
+    padding: 0.34rem 0.55rem;
+    font-size: 0.85rem;
+    background: transparent;
+    border-color: transparent;
   }
 
-  .quiet-action.is-active {
-    background: var(--accent-soft);
-    border-color: var(--accent);
+  .entry-eyebrow .quiet-action {
+    margin-right: -0.55rem;
+  }
+
+  .entry-meta-row .quiet-action {
+    margin-left: -0.55rem;
   }
 
   .continue-section {
-    margin-top: 1.75rem;
-    padding-top: 1.25rem;
+    margin-top: 1.35rem;
+    padding-top: 0.95rem;
   }
 
   .continue-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.85rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
-  .btn {
-    width: 100%;
-    min-height: 44px;
-    font-size: 0.96rem;
+  .continue-cue {
+    font-size: 0.9rem;
   }
 
   .entry-shell--write {
@@ -939,15 +967,15 @@
   }
 
   .write-textarea {
-    min-height: 220px;
-    font-size: clamp(1.22rem, 4.9vw, 1.36rem);
-    line-height: 1.7;
+    min-height: 170px;
+    font-size: clamp(1.06rem, 4.1vw, 1.16rem);
+    line-height: 1.66;
   }
 
   .write-colophon {
-    margin-top: 1.25rem;
-    padding-top: 1.1rem;
-    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    gap: 0.8rem;
   }
 
   .author-input-wrap {
@@ -956,76 +984,59 @@
 
   .author-input {
     max-width: none;
-    font-size: 1rem;
-    padding: 0.45rem 0.15rem;
+    font-size: 0.95rem;
+    padding: 0.35rem 0.15rem;
   }
 
   .preview-actions,
   .write-actions {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     gap: 0.75rem;
   }
 
-  .page-nav {
-    padding-top: 0.85rem;
+  .stage-footer {
+    min-height: 2.1rem;
   }
 
-  .nav-btn {
-    min-height: 42px;
-    padding: 0.5rem 0.65rem;
-    font-size: 0.94rem;
-  }
-
-  .nav-btn:first-child {
-    margin-left: -0.45rem;
-  }
-
-  .nav-btn:last-child {
-    margin-right: -0.45rem;
-  }
-
-  .mobile-utility-row {
-    margin-top: 0.75rem;
+  .mobile-bottom-bar {
+    position: relative;
+    width: 100%;
+    padding-top: 0.55rem;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
+    justify-content: space-between;
+    gap: 0.5rem;
   }
 
-  .mobile-utility-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    min-height: 40px;
-    padding: 0.48rem 1rem;
-    border-radius: 999px;
-    border: 1px solid var(--edge);
-    background: var(--control-bg);
-    color: var(--ink-secondary);
-    font-size: 0.86rem;
-    cursor: pointer;
-    transition:
-      background-color 160ms ease,
-      color 160ms ease,
-      border-color 160ms ease;
+  .mobile-bottom-bar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--rule) 14%,
+      var(--rule) 86%,
+      transparent 100%
+    );
+    pointer-events: none;
   }
 
-  .mobile-utility-btn svg {
-    width: 14px;
-    height: 14px;
-    flex-shrink: 0;
+  .mobile-bottom-bar .desk-pill {
+    padding: 0.32rem 0.55rem;
+    font-size: 0.85rem;
   }
 
-  .mobile-utility-btn:hover:not(:disabled) {
-    background: var(--control-hover-bg);
-    border-color: var(--edge-strong);
-    color: var(--accent-dark);
+  .mobile-bottom-bar .desk-pill:first-child {
+    margin-left: -0.55rem;
   }
 
-  .mobile-utility-btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+  .mobile-bottom-bar .desk-pill:last-child {
+    margin-right: -0.55rem;
   }
 }

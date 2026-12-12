@@ -7,6 +7,7 @@ interface BookReaderPageProps {
   totalPeople: number;
   isLastPage: boolean;
   isSaved: boolean;
+  isMobile?: boolean;
   onToggleSave: () => void;
   onContinueWriting: () => void;
 }
@@ -28,6 +29,7 @@ export function BookReaderPage({
   totalPeople,
   isLastPage,
   isSaved,
+  isMobile = false,
   onToggleSave,
   onContinueWriting,
 }: BookReaderPageProps) {
@@ -45,19 +47,8 @@ export function BookReaderPage({
           <span className="tally-count">{totalPeople}</span>{' '}
           {totalPeople === 1 ? 'person' : 'people'}
         </span>
-        {isLastPage && <span className="entry-badge">Latest</span>}
-      </div>
 
-      <article className="prose" aria-label="Shared thought">
-        {paragraphs.map((paragraph, idx) => (
-          <p key={idx}>{paragraph}</p>
-        ))}
-      </article>
-
-      <div className="entry-meta-row">
-        <p className="page-attribution">{formatAttribution(page.author)}</p>
-
-        <div className="entry-actions" aria-label="Thought actions">
+        {isMobile ? (
           <button
             type="button"
             className={`quiet-action${isSaved ? ' is-active' : ''}`}
@@ -68,17 +59,59 @@ export function BookReaderPage({
             <BookmarkIcon filled={isSaved} />
             <span>{isSaved ? 'Saved' : 'Save'}</span>
           </button>
+        ) : (
+          isLastPage && <span className="entry-badge">Latest</span>
+        )}
+      </div>
 
-          <button
-            type="button"
-            className="quiet-action"
-            onClick={onContinueWriting}
-            aria-label="Write your own thought"
-          >
-            <FeatherIcon />
-            <span>Write your own</span>
-          </button>
-        </div>
+      <article className="prose" aria-label="Shared thought">
+        {paragraphs.map((paragraph, idx) => (
+          <p key={idx}>{paragraph}</p>
+        ))}
+      </article>
+
+      <div className="entry-meta-row">
+        {isMobile ? (
+          <>
+            <button
+              type="button"
+              className="quiet-action"
+              onClick={onContinueWriting}
+              aria-label="Write your own thought"
+            >
+              <FeatherIcon />
+              <span>Write your own</span>
+            </button>
+            <p className="page-attribution">{formatAttribution(page.author)}</p>
+          </>
+        ) : (
+          <>
+            <p className="page-attribution">{formatAttribution(page.author)}</p>
+
+            <div className="entry-actions" aria-label="Thought actions">
+              <button
+                type="button"
+                className={`quiet-action${isSaved ? ' is-active' : ''}`}
+                onClick={onToggleSave}
+                aria-pressed={isSaved}
+                aria-label={isSaved ? 'Remove from saved' : 'Save this thought'}
+              >
+                <BookmarkIcon filled={isSaved} />
+                <span>{isSaved ? 'Saved' : 'Save'}</span>
+              </button>
+
+              <button
+                type="button"
+                className="quiet-action"
+                onClick={onContinueWriting}
+                aria-label="Write your own thought"
+              >
+                <FeatherIcon />
+                <span>Write your own</span>
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
       {isLastPage && (
