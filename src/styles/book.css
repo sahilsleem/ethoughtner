@@ -210,10 +210,14 @@
 
 /* Opening landing intro */
 .landing-shell {
-  max-width: 620px;
+  max-width: 720px;
   margin: 0 auto;
   text-align: center;
   align-items: center;
+}
+
+.landing-line {
+  display: block;
 }
 
 .landing-reveal {
@@ -226,17 +230,25 @@
 }
 
 .landing-reveal--2 {
-  animation-delay: 440ms;
+  animation-delay: 280ms;
 }
 
 .landing-reveal--3 {
-  animation-delay: 860ms;
+  animation-delay: 540ms;
+}
+
+.landing-reveal--4 {
+  animation-delay: 700ms;
+}
+
+.landing-reveal--5 {
+  animation-delay: 1020ms;
 }
 
 @keyframes landingInkFade {
   0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 12px, 0);
     filter: blur(5px);
   }
   100% {
@@ -247,28 +259,22 @@
 }
 
 .landing-statement {
-  margin: 0 0 clamp(0.85rem, 2.3dvh, 1.35rem);
-  max-width: 34ch;
-  font-size: clamp(1.28rem, 1.08rem + 0.85vw, 1.72rem);
-  line-height: 1.56;
+  margin: 0 0 clamp(0.9rem, 2.5dvh, 1.4rem);
+  font-size: clamp(1.04rem, 0.96rem + 0.38vw, 1.24rem);
+  line-height: 1.66;
   color: var(--ink);
-  text-wrap: balance;
 }
 
 .landing-brand {
-  font-family: var(--font-display);
-  font-size: 1.14em;
+  color: var(--accent-dark);
   font-weight: 500;
-  letter-spacing: -0.01em;
 }
 
 .landing-privacy {
   margin: 0;
-  max-width: 44ch;
-  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.14rem);
-  line-height: 1.7;
+  font-size: clamp(0.98rem, 0.92rem + 0.3vw, 1.16rem);
+  line-height: 1.68;
   color: var(--ink-secondary);
-  text-wrap: balance;
 }
 
 .landing-horizon-mark {
@@ -277,8 +283,8 @@
   color: var(--accent);
   opacity: 0;
   animation:
-    landingInkFade 600ms ease 680ms forwards,
-    spicePulse 3.6s ease-in-out 1.3s infinite;
+    landingInkFade 600ms ease 860ms forwards,
+    spicePulse 3.6s ease-in-out 1.45s infinite;
 }
 
 @keyframes spicePulse {
@@ -299,7 +305,7 @@
   justify-content: center;
   gap: 0.75rem;
   width: min(210px, 58%);
-  margin: clamp(1.35rem, 3.4dvh, 2rem) auto 0;
+  margin: clamp(1.3rem, 3.2dvh, 1.95rem) auto 0;
 }
 
 .landing-horizon-line {
@@ -308,7 +314,48 @@
   background: linear-gradient(90deg, transparent, var(--edge-strong), transparent);
   transform: scaleX(0);
   opacity: 0;
-  animation: horizonExpand 850ms cubic-bezier(0.22, 1, 0.36, 1) 620ms forwards;
+  animation: horizonExpand 850ms cubic-bezier(0.22, 1, 0.36, 1) 800ms forwards;
+}
+
+/* Gallery opening entrance animation when Start reading is clicked */
+.thought-canvas.gallery-enter {
+  animation: none;
+}
+
+.thought-canvas.gallery-enter .entry-eyebrow,
+.mobile-scroll-feed.gallery-enter .mobile-snap-page:first-child .entry-eyebrow {
+  opacity: 0;
+  animation: galleryUnfold 640ms cubic-bezier(0.22, 1, 0.36, 1) 60ms forwards;
+}
+
+.thought-canvas.gallery-enter .prose,
+.mobile-scroll-feed.gallery-enter .mobile-snap-page:first-child .prose {
+  opacity: 0;
+  animation: galleryUnfold 780ms cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
+}
+
+.thought-canvas.gallery-enter .entry-meta-row,
+.mobile-scroll-feed.gallery-enter .mobile-snap-page:first-child .entry-meta-row {
+  opacity: 0;
+  animation: galleryUnfold 640ms cubic-bezier(0.22, 1, 0.36, 1) 340ms forwards;
+}
+
+.mobile-scroll-feed.gallery-enter .mobile-snap-page:first-child .mobile-random-row {
+  opacity: 0;
+  animation: galleryUnfold 640ms cubic-bezier(0.22, 1, 0.36, 1) 460ms forwards;
+}
+
+@keyframes galleryUnfold {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
 }
 
 @keyframes horizonExpand {
@@ -460,7 +507,14 @@ html[data-theme='dark'] .landing-enter:hover {
   .landing-horizon-line,
   .landing-horizon-mark,
   .landing-enter::before,
-  .landing-enter svg {
+  .landing-enter svg,
+  .thought-canvas.gallery-enter .entry-eyebrow,
+  .thought-canvas.gallery-enter .prose,
+  .thought-canvas.gallery-enter .entry-meta-row,
+  .mobile-scroll-feed.gallery-enter .mobile-snap-page:first-child .entry-eyebrow,
+  .mobile-scroll-feed.gallery-enter .mobile-snap-page:first-child .prose,
+  .mobile-scroll-feed.gallery-enter .mobile-snap-page:first-child .entry-meta-row,
+  .mobile-scroll-feed.gallery-enter .mobile-snap-page:first-child .mobile-random-row {
     animation: none;
     opacity: 1;
     transform: none;
@@ -1166,17 +1220,17 @@ html[data-theme='dark'] .landing-enter:hover {
   }
 
   .landing-shell {
-    padding: 0 0.45rem;
+    padding: 0 0.15rem;
   }
 
   .landing-statement {
-    margin-bottom: 0.85rem;
-    font-size: clamp(1.14rem, 4.6vw, 1.36rem);
-    line-height: 1.58;
+    margin-bottom: 0.9rem;
+    font-size: clamp(0.8rem, 3.4vw, 0.96rem);
+    line-height: 1.65;
   }
 
   .landing-privacy {
-    font-size: clamp(0.92rem, 3.6vw, 1.02rem);
+    font-size: clamp(0.78rem, 3.3vw, 0.94rem);
     line-height: 1.66;
   }
 

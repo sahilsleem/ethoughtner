@@ -105,6 +105,7 @@ export default function App() {
   const [isExportingImage, setIsExportingImage] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [wormsignTrigger, setWormsignTrigger] = useState(0);
+  const [isGalleryEntering, setIsGalleryEntering] = useState(false);
 
   // Temporary local draft state — anonymous by default
   const [draftContent, setDraftContent] = useState('');
@@ -234,18 +235,21 @@ export default function App() {
 
   const goToPrevious = useCallback(() => {
     if (isFirstPage) return;
+    setIsGalleryEntering(false);
     triggerTransition('backward');
     setCurrentIndex((prev) => Math.max(0, prev - 1));
   }, [isFirstPage, triggerTransition]);
 
   const goToNext = useCallback(() => {
     if (isLastPage) return;
+    setIsGalleryEntering(false);
     triggerTransition('forward');
     setCurrentIndex((prev) => Math.min(totalPages - 1, prev + 1));
   }, [isLastPage, totalPages, triggerTransition]);
 
   const goToRandom = useCallback(() => {
     if (totalPages <= 1) return;
+    setIsGalleryEntering(false);
     const offset = 1 + Math.floor(Math.random() * (totalPages - 1));
     const nextIndex = (currentIndex + offset) % totalPages;
     const direction: TurnDirection =
@@ -275,12 +279,15 @@ export default function App() {
   }, [mode, isSavedDrawerOpen, goToPrevious, goToNext]);
 
   const handleStartReading = () => {
+    setIsGalleryEntering(true);
+    setCurrentIndex(0);
     setWormsignTrigger((prev) => prev + 1);
     triggerTransition('forward');
     setMode('read');
   };
 
   const handleOpenWrite = () => {
+    setIsGalleryEntering(false);
     setWriteReturnMode(mode === 'landing' ? 'landing' : 'read');
     triggerTransition('forward');
     setMode('write');
@@ -409,6 +416,7 @@ export default function App() {
           className="site-wordmark"
           onClick={() => {
             if (mode !== 'landing') {
+              setIsGalleryEntering(false);
               triggerTransition('backward');
               setMode('landing');
             }
@@ -483,7 +491,7 @@ export default function App() {
         {isMobile && mode === 'read' ? (
           <div
             ref={mobileFeedRef}
-            className="mobile-scroll-feed"
+            className={`mobile-scroll-feed${isGalleryEntering ? ' gallery-enter' : ''}`}
             onScroll={handleMobileFeedScroll}
             aria-label="Scroll through thoughts"
           >
@@ -521,7 +529,7 @@ export default function App() {
         ) : (
           <section
             key={transitionState?.key ?? 0}
-            className={`thought-canvas${mode === 'landing' ? ' thought-canvas--landing' : ''} ${motionClass}`.trim()}
+            className={`thought-canvas${mode === 'landing' ? ' thought-canvas--landing' : ''}${mode === 'read' && isGalleryEntering ? ' gallery-enter' : ''} ${motionClass}`.trim()}
             aria-live="polite"
           >
             {mode === 'landing' && (
