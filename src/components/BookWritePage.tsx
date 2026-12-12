@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowLeftIcon } from './Icons';
+import { AnimatedCheckbox, AnimatedNumber } from './MotionPrimitives';
 
 interface BookWritePageProps {
   totalThoughts: number;
@@ -27,6 +28,7 @@ export function BookWritePage({
   onPreview,
 }: BookWritePageProps) {
   const [showNameHint, setShowNameHint] = useState(false);
+  const [shakeKey, setShakeKey] = useState(0);
 
   const trimmedContent = content.trim();
   const trimmedAuthor = authorName.trim();
@@ -38,6 +40,7 @@ export function BookWritePage({
 
     if (!isAnonymous && !trimmedAuthor) {
       setShowNameHint(true);
+      setShakeKey((prev) => prev + 1);
       return;
     }
 
@@ -48,12 +51,17 @@ export function BookWritePage({
   return (
     <div className="entry-shell entry-shell--write">
       <div className="entry-eyebrow">
-        <button type="button" className="running-back" onClick={onCancel}>
+        <button
+          type="button"
+          className="running-back motion-learn-more motion-learn-more--left"
+          onClick={onCancel}
+        >
           <ArrowLeftIcon />
-          <span>{backLabel}</span>
+          <span className="motion-learn-label">{backLabel}</span>
         </button>
         <span className="collection-tally">
-          Adding to {totalThoughts} {totalThoughts === 1 ? 'thought' : 'thoughts'}
+          Adding to <AnimatedNumber value={totalThoughts} className="tally-count" />{' '}
+          {totalThoughts === 1 ? 'thought' : 'thoughts'}
         </span>
       </div>
 
@@ -96,14 +104,22 @@ export function BookWritePage({
             </div>
 
             {isAnonymous ? (
-              <span className="author-anon-note">
-                Posted anonymously · no tracking
-              </span>
+              <AnimatedCheckbox
+                checked={isAnonymous}
+                label="Keep anonymous · no tracking"
+                onChange={(next) => {
+                  onChangeAnonymous(next);
+                  setShowNameHint(false);
+                }}
+              />
             ) : (
-              <div className="author-input-wrap">
+              <div
+                key={shakeKey}
+                className={`author-input-wrap${showNameHint && shakeKey > 0 ? ' is-error-shake' : ''}`}
+              >
                 <input
                   type="text"
-                  className="author-input"
+                  className={`author-input${showNameHint ? ' is-invalid' : ''}`}
                   value={authorName}
                   onChange={(e) => {
                     onChangeAuthorName(e.target.value);
@@ -127,11 +143,12 @@ export function BookWritePage({
 
           <div className="write-actions">
             <span className="word-count">
-              {wordCount} {wordCount === 1 ? 'word' : 'words'}
+              <AnimatedNumber value={wordCount} className="tally-count" />{' '}
+              {wordCount === 1 ? 'word' : 'words'}
             </span>
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-primary motion-organic-shimmer"
               disabled={!trimmedContent}
             >
               Preview thought

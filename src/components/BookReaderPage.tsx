@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { BookPage } from '../types';
 import {
   BookmarkIcon,
@@ -6,6 +7,7 @@ import {
   ImageSaveIcon,
   ShuffleIcon,
 } from './Icons';
+import { AnimatedNumber, TextSwap } from './MotionPrimitives';
 
 interface BookReaderPageProps {
   page: BookPage;
@@ -49,7 +51,15 @@ export function BookReaderPage({
   onExportImage,
   onOpenSaved,
 }: BookReaderPageProps) {
+  const [likePulseKey, setLikePulseKey] = useState(0);
   const paragraphs = splitParagraphs(page.content);
+
+  const handleToggleLike = () => {
+    if (!isSaved) {
+      setLikePulseKey((prev) => prev + 1);
+    }
+    onToggleSave();
+  };
 
   return (
     <div className="entry-shell">
@@ -64,9 +74,9 @@ export function BookReaderPage({
               <span className="tally-mark" aria-hidden="true">
                 ✦
               </span>
-              <span className="tally-count">{totalThoughts}</span>{' '}
+              <AnimatedNumber value={totalThoughts} className="tally-count" />{' '}
               {totalThoughts === 1 ? 'thought' : 'thoughts'} from{' '}
-              <span className="tally-count">{totalPeople}</span>{' '}
+              <AnimatedNumber value={totalPeople} className="tally-count" />{' '}
               {totalPeople === 1 ? 'person' : 'people'}
             </span>
           )}
@@ -100,13 +110,22 @@ export function BookReaderPage({
 
               <button
                 type="button"
-                className={`quiet-action mobile-icon-btn${isSaved ? ' is-active' : ''}`}
-                onClick={onToggleSave}
+                className={`quiet-action mobile-icon-btn motion-like-btn${isSaved ? ' is-active' : ''}`}
+                onClick={handleToggleLike}
                 aria-pressed={isSaved}
                 aria-label={isSaved ? 'Remove from saved' : 'Save this thought'}
                 title={isSaved ? 'Saved' : 'Save'}
               >
-                <BookmarkIcon filled={isSaved} />
+                <span className="motion-like-icon-wrap">
+                  <BookmarkIcon filled={isSaved} />
+                  {likePulseKey > 0 && isSaved && (
+                    <span
+                      key={likePulseKey}
+                      className="motion-like-burst"
+                      aria-hidden="true"
+                    />
+                  )}
+                </span>
               </button>
             </div>
           ) : (
@@ -125,12 +144,12 @@ export function BookReaderPage({
             <>
               <button
                 type="button"
-                className="quiet-action"
+                className="quiet-action motion-learn-more"
                 onClick={onContinueWriting}
                 aria-label="Write your own thought"
               >
                 <FeatherIcon />
-                <span>Write your own</span>
+                <span className="motion-learn-label">Write your own</span>
               </button>
               <p className="page-attribution">{formatAttribution(page.author)}</p>
             </>
@@ -141,23 +160,32 @@ export function BookReaderPage({
               <div className="entry-actions" aria-label="Thought actions">
                 <button
                   type="button"
-                  className={`quiet-action${isSaved ? ' is-active' : ''}`}
-                  onClick={onToggleSave}
+                  className={`quiet-action motion-like-btn${isSaved ? ' is-active' : ''}`}
+                  onClick={handleToggleLike}
                   aria-pressed={isSaved}
                   aria-label={isSaved ? 'Remove from saved' : 'Save this thought'}
                 >
-                  <BookmarkIcon filled={isSaved} />
-                  <span>{isSaved ? 'Saved' : 'Save'}</span>
+                  <span className="motion-like-icon-wrap">
+                    <BookmarkIcon filled={isSaved} />
+                    {likePulseKey > 0 && isSaved && (
+                      <span
+                        key={likePulseKey}
+                        className="motion-like-burst"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </span>
+                  <TextSwap text={isSaved ? 'Saved' : 'Save'} />
                 </button>
 
                 <button
                   type="button"
-                  className="quiet-action"
+                  className="quiet-action motion-learn-more"
                   onClick={onContinueWriting}
                   aria-label="Write your own thought"
                 >
                   <FeatherIcon />
-                  <span>Write your own</span>
+                  <span className="motion-learn-label">Write your own</span>
                 </button>
               </div>
             </>
@@ -173,7 +201,7 @@ export function BookReaderPage({
               </p>
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary motion-organic-shimmer"
                 onClick={onContinueWriting}
               >
                 <FeatherIcon />

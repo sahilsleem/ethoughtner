@@ -357,3 +357,22 @@ export function MenuIcon() {
     </svg>
   );
 }
+
+/**
+ * Editorial wordmark featuring a continuous ligature crossbar uniting both `t`s across `thought`.
+ */
+export function EthoughtnerLogo() {
+  return (
+    <span className="brand-wordmark" aria-label="ethoughtner">
+      <span aria-hidden="true">
+        e
+        <span className="brand-bridge">
+          thought
+          <span className="brand-crossbar" />
+        </span>
+        ner
+      </span>
+    </span>
+  );
+}
+

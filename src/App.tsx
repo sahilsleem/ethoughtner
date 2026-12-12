@@ -8,6 +8,7 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   BookmarksShelfIcon,
+  EthoughtnerLogo,
   ImageSaveIcon,
   MoonIcon,
   ShuffleIcon,
@@ -16,6 +17,13 @@ import {
   SunIcon,
   XIcon,
 } from './components/Icons';
+import {
+  ConfettiBurst,
+  IconSwap,
+  TextSwap,
+  ToastStack,
+  type ToastItem,
+} from './components/MotionPrimitives';
 import { SavedThoughtsDrawer } from './components/SavedThoughtsDrawer';
 import { INITIAL_PAGES, SITE_TITLE } from './data/samplePages';
 import type { BookMode, BookPage, TurnDirection } from './types';
@@ -103,7 +111,8 @@ export default function App() {
   const [savedPages, setSavedPages] = useState<BookPage[]>(readInitialSaved);
   const [isSavedDrawerOpen, setIsSavedDrawerOpen] = useState(false);
   const [isExportingImage, setIsExportingImage] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [confettiKey, setConfettiKey] = useState(0);
   const [wormsignTrigger, setWormsignTrigger] = useState(0);
   const [isGalleryEntering, setIsGalleryEntering] = useState(false);
   const [isLandingScrolled, setIsLandingScrolled] = useState(false);
@@ -115,7 +124,8 @@ export default function App() {
   const [isAnonymous, setIsAnonymous] = useState(true);
   const [authorName, setAuthorName] = useState('');
 
-  const toastTimerRef = useRef<number | null>(null);
+  const toastTimersRef = useRef<Record<number, number>>({});
+  const nextToastIdRef = useRef(1);
   const scrollIdleTimerRef = useRef<number | null>(null);
   const mobileFeedRef = useRef<HTMLDivElement | null>(null);
   const programmaticScrollUntilRef = useRef<number>(0);
@@ -204,10 +214,23 @@ export default function App() {
     };
   }, [mode]);
 
+  const dismissToast = useCallback((id: number) => {
+    if (toastTimersRef.current[id]) {
+      window.clearTimeout(toastTimersRef.current[id]);
+      delete toastTimersRef.current[id];
+    }
+    setToasts((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, closing: true } : t))
+    );
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 210);
+  }, []);
+
   useEffect(() => {
     return () => {
-      if (toastTimerRef.current !== null) {
-        window.clearTimeout(toastTimerRef.current);
+      for (const id of Object.keys(toastTimersRef.current)) {
+        window.clearTimeout(toastTimersRef.current[Number(id)]);
       }
       if (scrollIdleTimerRef.current !== null) {
         window.clearTimeout(scrollIdleTimerRef.current);
@@ -215,16 +238,16 @@ export default function App() {
     };
   }, []);
 
-  const showToast = useCallback((message: string) => {
-    setToastMessage(message);
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = window.setTimeout(() => {
-      setToastMessage(null);
-      toastTimerRef.current = null;
-    }, 2200);
-  }, []);
+  const showToast = useCallback(
+    (message: string, variant: 'default' | 'success' = 'default') => {
+      const id = nextToastIdRef.current++;
+      setToasts((prev) => [...prev.slice(-2), { id, message, variant }]);
+      toastTimersRef.current[id] = window.setTimeout(() => {
+        dismissToast(id);
+      }, 2400);
+    },
+    [dismissToast]
+  );
 
   const triggerTransition = useCallback(
     (direction: TurnDirection) => {
@@ -373,6 +396,8 @@ export default function App() {
     setAuthorName('');
     setIsAnonymous(true);
     setMode('read');
+    setConfettiKey((prev) => prev + 1);
+    showToast('Thought shared', 'success');
   };
 
   const handleToggleSavePage = (targetPage: BookPage) => {
@@ -382,7 +407,7 @@ export default function App() {
       showToast('Removed from saved');
     } else {
       setSavedPages((prev) => [targetPage, ...prev]);
-      showToast('Thought saved');
+      showToast('Thought saved', 'success');
     }
   };
 
@@ -428,7 +453,7 @@ export default function App() {
     setIsExportingImage(true);
     try {
       await exportThoughtAsImage(currentPage, currentIndex + 1, theme);
-      showToast('Saved image card');
+      showToast('Saved image card', 'success');
     } finally {
       setIsExportingImage(false);
     }
@@ -449,11 +474,9 @@ export default function App() {
         isLanding={mode === 'landing'}
       />
 
-      {toastMessage && (
-        <div className="desk-toast" role="status" aria-live="polite">
-          {toastMessage}
-        </div>
-      )}
+      <ConfettiBurst burstKey={confettiKey} />
+
+      <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
       {/* Top editorial header */}
       <header
@@ -462,6 +485,7 @@ export default function App() {
         <button
           type="button"
           className="site-wordmark"
+          aria-label={SITE_TITLE}
           onClick={() => {
             if (mode !== 'landing') {
               setIsGalleryEntering(false);
@@ -473,7 +497,7 @@ export default function App() {
             }
           }}
         >
-          {SITE_TITLE}
+          <EthoughtnerLogo />
         </button>
 
         <div className="top-utilities" aria-label="Site utilities">
@@ -486,7 +510,10 @@ export default function App() {
               aria-label="Save thought as image"
             >
               <ImageSaveIcon />
-              <span>Save image</span>
+              <TextSwap
+                text={isExportingImage ? 'Saving…' : 'Save image'}
+                className={isExportingImage ? 'shimmer-text' : ''}
+              />
             </button>
           )}
 
@@ -510,7 +537,9 @@ export default function App() {
             aria-label={soundEnabled ? 'Turn page sound off' : 'Turn page sound on'}
             title={soundEnabled ? 'Sound: On' : 'Sound: Off'}
           >
-            {soundEnabled ? <SoundOnIcon /> : <SoundOffIcon />}
+            <IconSwap swapKey={soundEnabled ? 'sound-on' : 'sound-off'}>
+              {soundEnabled ? <SoundOnIcon /> : <SoundOffIcon />}
+            </IconSwap>
           </button>
 
           <button
@@ -521,7 +550,9 @@ export default function App() {
             aria-label={theme === 'dark' ? 'Switch to daylight mode' : 'Switch to night mode'}
             title={theme === 'dark' ? 'Daylight mode' : 'Night mode'}
           >
-            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            <IconSwap swapKey={theme}>
+              {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            </IconSwap>
           </button>
 
           <a
@@ -572,7 +603,7 @@ export default function App() {
                         setIsExportingImage(true);
                         try {
                           await exportThoughtAsImage(pageItem, idx + 1, theme);
-                          showToast('Saved image card');
+                          showToast('Saved image card', 'success');
                         } finally {
                           setIsExportingImage(false);
                         }
@@ -649,13 +680,13 @@ export default function App() {
             <nav className="page-nav" aria-label="Entry navigation">
               <button
                 type="button"
-                className="nav-btn"
+                className="nav-btn motion-learn-more motion-learn-more--left"
                 onClick={goToPrevious}
                 disabled={isFirstPage}
                 aria-label="Previous entry"
               >
                 <ArrowLeftIcon />
-                <span>Previous</span>
+                <span className="motion-learn-label">Previous</span>
               </button>
 
               <button
@@ -671,12 +702,12 @@ export default function App() {
 
               <button
                 type="button"
-                className="nav-btn"
+                className="nav-btn motion-learn-more"
                 onClick={goToNext}
                 disabled={isLastPage}
                 aria-label="Next entry"
               >
-                <span>Next</span>
+                <span className="motion-learn-label">Next</span>
                 <ArrowRightIcon />
               </button>
             </nav>

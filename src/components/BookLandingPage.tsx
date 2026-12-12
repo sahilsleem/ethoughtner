@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRightIcon, BookmarkIcon, ImageSaveIcon } from './Icons';
+import { ArrowRightIcon, BookmarkIcon, EthoughtnerLogo, ImageSaveIcon } from './Icons';
+import { TiltCard } from './MotionPrimitives';
 
 interface BookLandingPageProps {
   onStartReading: () => void;
@@ -7,7 +8,7 @@ interface BookLandingPageProps {
 }
 
 const STATEMENT_WORDS =
-  'ethoughtner is a digital gallery for the things you can’t share with other people — random thoughts left behind, with nothing recorded.'.split(
+  'ethoughtner is a digital gallery for the things you can’t share with other people. Random thoughts left behind, with nothing recorded.'.split(
     ' '
   );
 
@@ -96,11 +97,15 @@ export function BookLandingPage({
 
           <div className="owl-hero-content">
             <h1 className="owl-hero-title">
-              <span className="owl-hero-line1 owl-reveal owl-reveal--1">
-                honest thoughts for
+              <span className="owl-reveal-mask">
+                <span className="owl-hero-line1 owl-reveal owl-reveal--1">
+                  honest thoughts for
+                </span>
               </span>
-              <span className="owl-hero-line2 owl-reveal owl-reveal--2">
-                every moment
+              <span className="owl-reveal-mask owl-reveal-mask--serif">
+                <span className="owl-hero-line2 owl-reveal owl-reveal--2">
+                  every moment
+                </span>
               </span>
             </h1>
 
@@ -112,7 +117,7 @@ export function BookLandingPage({
             <div className="owl-hero-actions owl-reveal owl-reveal--3">
               <button
                 type="button"
-                className="owl-btn owl-btn--primary"
+                className="owl-btn owl-btn--primary motion-organic-shimmer"
                 onClick={onStartReading}
               >
                 <span>Start reading</span>
@@ -151,7 +156,7 @@ export function BookLandingPage({
             <div className="owl-sticker owl-sticker--photo" aria-hidden="true">
               <div className="owl-mini-polaroid">
                 <div className="owl-mini-dune-art" />
-                <span>quiet sand</span>
+                <span>dicky dondarian</span>
               </div>
             </div>
 
@@ -210,19 +215,19 @@ export function BookLandingPage({
 
         <div className="owl-steps-grid">
           {/* Step 1: Sunset clouds + scrolling envelopes */}
-          <article className="owl-step-card owl-step-card--1">
+          <TiltCard className="owl-step-card owl-step-card--1">
             <div className="owl-step-bg owl-step-bg--sunset" aria-hidden="true" />
             <div className="owl-step-scrim" aria-hidden="true" />
 
             <div className="owl-step-head">
-              <span className="owl-step-pill">STEP 1</span>
+              <span className="owl-step-pill motion-organic-shimmer">STEP 1</span>
               <h3 className="owl-step-title">read random thoughts</h3>
               <p className="owl-step-desc">
                 a quiet gallery of honest lines left by strangers
               </p>
             </div>
 
-            <div className="owl-step-visual owl-step-visual--marquee" aria-hidden="true">
+            <div className="owl-step-visual owl-step-visual--marquee motion-skeleton-reveal" aria-hidden="true">
               <div className="owl-marquee-track">
                 {[...MARQUEE_PROMPTS, ...MARQUEE_PROMPTS].map((prompt, idx) => (
                   <div key={idx} className="owl-marquee-envelope">
@@ -232,22 +237,22 @@ export function BookLandingPage({
                 ))}
               </div>
             </div>
-          </article>
+          </TiltCard>
 
           {/* Step 2: Night sky + save & image card collage */}
-          <article className="owl-step-card owl-step-card--2">
+          <TiltCard className="owl-step-card owl-step-card--2">
             <div className="owl-step-bg owl-step-bg--night" aria-hidden="true" />
             <div className="owl-step-scrim" aria-hidden="true" />
 
             <div className="owl-step-head">
-              <span className="owl-step-pill">STEP 2</span>
+              <span className="owl-step-pill motion-organic-shimmer">STEP 2</span>
               <h3 className="owl-step-title">save what hits close</h3>
               <p className="owl-step-desc">
                 keep favorites on your device or export clean artwork cards
               </p>
             </div>
 
-            <div className="owl-step-visual owl-step-visual--collage" aria-hidden="true">
+            <div className="owl-step-visual owl-step-visual--collage motion-skeleton-reveal" aria-hidden="true">
               <div className="owl-collage-note">
                 <p>“Everything you are waiting for is waiting for you to start.”</p>
                 <span>— Anonymous</span>
@@ -261,41 +266,41 @@ export function BookLandingPage({
                 <span>Save image</span>
               </div>
             </div>
-          </article>
+          </TiltCard>
 
           {/* Step 3: Dawn meadow + anonymous blank page */}
-          <article className="owl-step-card owl-step-card--3">
+          <TiltCard className="owl-step-card owl-step-card--3">
             <div className="owl-step-bg owl-step-bg--dawn" aria-hidden="true" />
             <div className="owl-step-scrim" aria-hidden="true" />
 
             <div className="owl-step-head">
-              <span className="owl-step-pill">STEP 3</span>
+              <span className="owl-step-pill motion-organic-shimmer">STEP 3</span>
               <h3 className="owl-step-title">leave yours, nameless</h3>
               <p className="owl-step-desc">
                 no names revealed, no tracking, nothing recorded about you
               </p>
             </div>
 
-            <div className="owl-step-visual owl-step-visual--privacy" aria-hidden="true">
+            <div className="owl-step-visual owl-step-visual--privacy motion-skeleton-reveal" aria-hidden="true">
               <div className="owl-chat-bubble">
                 some things are easier to say when nobody knows it’s you.
               </div>
               <div className="owl-privacy-card">
-                <span className="owl-privacy-badge">✦ ANONYMOUS PAGE</span>
+                <span className="owl-privacy-badge shimmer-text">✦ ANONYMOUS PAGE</span>
                 <strong>Zero names or locations recorded.</strong>
                 <span>Preview first, then leave it behind.</span>
               </div>
             </div>
-          </article>
+          </TiltCard>
         </div>
 
         <div className="owl-steps-cta">
           <button
             type="button"
-            className="owl-btn owl-btn--outline-soft"
+            className="owl-btn owl-btn--outline-soft motion-learn-more"
             onClick={onStartReading}
           >
-            <span>Open gallery</span>
+            <span className="motion-learn-label">Open gallery</span>
             <ArrowRightIcon />
           </button>
         </div>
@@ -350,7 +355,7 @@ export function BookLandingPage({
         <div className="owl-faq-actions">
           <button
             type="button"
-            className="owl-btn owl-btn--primary owl-btn--wide"
+            className="owl-btn owl-btn--primary owl-btn--wide motion-organic-shimmer motion-learn-more"
             onClick={onStartReading}
           >
             <span>Start reading</span>
@@ -364,27 +369,30 @@ export function BookLandingPage({
         <button
           type="button"
           className="owl-footer-wordmark"
+          aria-label="ethoughtner"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         >
-          ethoughtner
+          <EthoughtnerLogo />
         </button>
 
+        <p className="owl-footer-credit">Made with love by Sahil Saleem</p>
+
         <div className="owl-footer-links">
-          <button type="button" onClick={onStartReading}>
-            READ THOUGHTS
-          </button>
-          <span aria-hidden="true">—</span>
-          <button type="button" onClick={onStartWriting}>
-            WRITE YOUR OWN
-          </button>
-          <span aria-hidden="true">—</span>
           <a
             href="https://x.com/sahilsleem"
             target="_blank"
             rel="noopener noreferrer"
           >
-            @SAHILSLEEM
+            X · @sahilsleem
           </a>
+          <span aria-hidden="true">·</span>
+          <button type="button" onClick={onStartReading}>
+            Read thoughts
+          </button>
+          <span aria-hidden="true">·</span>
+          <button type="button" onClick={onStartWriting}>
+            Write your own
+          </button>
         </div>
       </footer>
     </div>

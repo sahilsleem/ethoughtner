@@ -40,7 +40,17 @@ export function SavedThoughtsDrawer({
 }: SavedThoughtsDrawerProps) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isDissolving, setIsDissolving] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const dissolveTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (dissolveTimerRef.current !== null) {
+        window.clearTimeout(dissolveTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOpen) {
@@ -121,23 +131,34 @@ export function SavedThoughtsDrawer({
         </div>
 
         {isSearchOpen && (
-          <div className="saved-search-row">
+          <div className="saved-search-row motion-dropdown-morph">
             <input
               ref={searchInputRef}
               type="text"
-              className="saved-search-input"
+              className={`saved-search-input${isDissolving ? ' is-dissolving' : ''}`}
               value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
+              onChange={(event) => {
+                setIsDissolving(false);
+                setSearchQuery(event.target.value);
+              }}
               placeholder="Search matching words…"
               aria-label="Search saved thoughts by matching words"
             />
             {searchQuery && (
               <button
                 type="button"
-                className="saved-search-clear"
+                className={`saved-search-clear${isDissolving ? ' is-clearing' : ''}`}
                 onClick={() => {
-                  setSearchQuery('');
-                  searchInputRef.current?.focus();
+                  setIsDissolving(true);
+                  if (dissolveTimerRef.current !== null) {
+                    window.clearTimeout(dissolveTimerRef.current);
+                  }
+                  dissolveTimerRef.current = window.setTimeout(() => {
+                    setSearchQuery('');
+                    setIsDissolving(false);
+                    dissolveTimerRef.current = null;
+                    searchInputRef.current?.focus();
+                  }, 150);
                 }}
                 aria-label="Clear search"
               >
@@ -158,12 +179,13 @@ export function SavedThoughtsDrawer({
               No saved thoughts match &ldquo;{trimmedQuery}&rdquo;.
             </p>
           ) : (
-            filteredPages.map((saved) => {
+            filteredPages.map((saved, idx) => {
               const isCurrent = saved.id === currentPageId;
               return (
                 <div
                   key={saved.id}
-                  className={`saved-item${isCurrent ? ' is-current' : ''}`}
+                  className={`saved-item motion-skeleton-reveal${isCurrent ? ' is-current' : ''}`}
+                  style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
                 >
                   <button
                     type="button"

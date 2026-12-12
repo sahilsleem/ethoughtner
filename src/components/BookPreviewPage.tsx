@@ -18,7 +18,7 @@ export function BookPreviewPage({
   return (
     <div className="entry-shell">
       <div className="entry-eyebrow">
-        <span className="preview-banner">Preview</span>
+        <span className="preview-banner shimmer-text">Preview</span>
       </div>
 
       <article className="prose" aria-label="Preview of your thought">
@@ -35,7 +35,11 @@ export function BookPreviewPage({
         <button type="button" className="btn btn-secondary" onClick={onEdit}>
           Back to edit
         </button>
-        <button type="button" className="btn btn-primary" onClick={onPublish}>
+        <button
+          type="button"
+          className="btn btn-primary motion-organic-shimmer"
+          onClick={onPublish}
+        >
           Share thought
         </button>
       </div>
