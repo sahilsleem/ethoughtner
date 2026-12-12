@@ -394,7 +394,18 @@ export function DeskAmbientCanvas({
     const sandPuffs: SandPuff[] = [];
 
     const startX = width * 0.22;
-    const startY = getDuneY(startX, width, height, 0.81, 20, 8, 2.4, 0, 0);
+    const isStartPortrait = height > width * 1.25;
+    const startY = getDuneY(
+      startX,
+      width,
+      height,
+      isStartPortrait ? 0.86 : 0.81,
+      isStartPortrait ? 14 : 20,
+      isStartPortrait ? 6 : 8,
+      2.4,
+      0,
+      0
+    );
 
     const mouseAgent: MouseAgent = {
       x: startX,
@@ -648,13 +659,18 @@ export function DeskAmbientCanvas({
         ? Math.sin(wormsign.progress * Math.PI) * 11
         : 0;
 
-      // 3. Three Sculpted Dune Layers
-      const scaleH = Math.min(1.2, Math.max(0.75, height / 760));
+      // 3. Three Sculpted Dune Layers (lowered gracefully on tall portrait mobile screens)
+      const isPortrait = height > width * 1.25;
+      const scaleH = Math.min(1.2, Math.max(0.65, height / 760));
+      const farBase = isPortrait ? 0.80 : 0.74;
+      const midBase = isPortrait ? 0.86 : 0.81;
+      const nearBase = isPortrait ? 0.92 : 0.89;
+      const duneScale = isPortrait ? scaleH * 0.68 : scaleH;
 
       drawSculptedDune(
-        0.74,
-        24 * scaleH,
-        10 * scaleH,
+        farBase,
+        24 * duneScale,
+        10 * duneScale,
         0.6,
         t,
         pxShift * 0.35,
@@ -668,9 +684,9 @@ export function DeskAmbientCanvas({
       );
 
       drawSculptedDune(
-        0.81,
-        22 * scaleH,
-        9 * scaleH,
+        midBase,
+        22 * duneScale,
+        9 * duneScale,
         2.4,
         t,
         pxShift * 0.65,
@@ -684,9 +700,9 @@ export function DeskAmbientCanvas({
       );
 
       drawSculptedDune(
-        0.89,
-        18 * scaleH,
-        8 * scaleH,
+        nearBase,
+        18 * duneScale,
+        8 * duneScale,
         4.3,
         t,
         pxShift,

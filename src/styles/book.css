@@ -828,7 +828,7 @@
 
 @media (max-width: 540px) {
   .desk {
-    padding: 0.85rem 1.1rem;
+    padding: 0.95rem 1.15rem max(1rem, env(safe-area-inset-bottom));
   }
 
   .site-header {
@@ -840,36 +840,61 @@
   }
 
   .top-utilities {
-    gap: 0.08rem;
-    margin-right: -0.34rem;
+    gap: 0.22rem;
+    margin-right: -0.35rem;
+  }
+
+  .stage-center {
+    padding-bottom: clamp(3rem, 9dvh, 5rem);
+  }
+
+  .entry-shell--write {
+    min-height: min(390px, 50dvh);
+  }
+
+  .write-textarea {
+    min-height: 150px;
+  }
+
+  .quiet-action {
+    padding: 0.42rem 0.6rem;
+    font-size: 0.86rem;
+  }
+
+  .entry-actions {
+    gap: 0.35rem;
+  }
+
+  .page-nav {
+    padding-top: 0.65rem;
   }
 
   .nav-btn {
-    padding: 0.36rem 0.55rem;
-    font-size: 0.88rem;
+    padding: 0.5rem 0.6rem;
+    font-size: 0.9rem;
   }
 
   .nav-btn:first-child {
-    margin-left: -0.55rem;
+    margin-left: -0.35rem;
   }
 
   .nav-btn:last-child {
-    margin-right: -0.55rem;
+    margin-right: -0.35rem;
   }
 
   .desk-pill {
-    padding: 0.28rem 0.42rem;
+    padding: 0.42rem 0.44rem;
     font-size: 0.78rem;
     gap: 0.24rem;
   }
 
   .desk-pill svg {
-    width: 12px;
-    height: 12px;
+    width: 12.5px;
+    height: 12.5px;
   }
 
   .desk-pill--icon {
-    padding: 0.28rem 0.34rem;
+    padding: 0.42rem 0.38rem;
   }
 
   .prose,
