@@ -284,6 +284,7 @@ export default function App() {
     setWormsignTrigger((prev) => prev + 1);
     triggerTransition('forward');
     setMode('read');
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
   const handleOpenWrite = () => {
@@ -291,6 +292,7 @@ export default function App() {
     setWriteReturnMode(mode === 'landing' ? 'landing' : 'read');
     triggerTransition('forward');
     setMode('write');
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
   const handleCancelWrite = () => {
@@ -396,7 +398,7 @@ export default function App() {
         : '';
 
   return (
-    <main className="desk">
+    <main className={`desk${mode === 'landing' ? ' desk--landing' : ''}`}>
       <DeskAmbientCanvas
         theme={theme}
         wormsignTrigger={wormsignTrigger}
@@ -419,6 +421,9 @@ export default function App() {
               setIsGalleryEntering(false);
               triggerTransition('backward');
               setMode('landing');
+              window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }
           }}
         >
@@ -487,136 +492,138 @@ export default function App() {
       </header>
 
       {/* Center reading / writing stage */}
-      <div className="stage-center">
-        {isMobile && mode === 'read' ? (
-          <div
-            ref={mobileFeedRef}
-            className={`mobile-scroll-feed${isGalleryEntering ? ' gallery-enter' : ''}`}
-            onScroll={handleMobileFeedScroll}
-            aria-label="Scroll through thoughts"
-          >
-            {pages.map((pageItem, idx) => (
-              <section key={pageItem.id} className="mobile-snap-page">
+      {mode === 'landing' ? (
+        <BookLandingPage
+          onStartReading={handleStartReading}
+          onStartWriting={handleOpenWrite}
+        />
+      ) : (
+        <div className="stage-center">
+          {isMobile && mode === 'read' ? (
+            <div
+              ref={mobileFeedRef}
+              className={`mobile-scroll-feed${isGalleryEntering ? ' gallery-enter' : ''}`}
+              onScroll={handleMobileFeedScroll}
+              aria-label="Scroll through thoughts"
+            >
+              {pages.map((pageItem, idx) => (
+                <section key={pageItem.id} className="mobile-snap-page">
+                  <BookReaderPage
+                    page={pageItem}
+                    totalThoughts={totalPages}
+                    totalPeople={totalPeople}
+                    isLastPage={idx === totalPages - 1}
+                    isSaved={savedIdSet.has(pageItem.id)}
+                    isMobile
+                    canRandom={totalPages > 1}
+                    isExportingImage={isExportingImage}
+                    onToggleSave={() => handleToggleSavePage(pageItem)}
+                    onContinueWriting={handleOpenWrite}
+                    onRandom={goToRandom}
+                    onExportImage={() => {
+                      void (async () => {
+                        if (isExportingImage) return;
+                        setIsExportingImage(true);
+                        try {
+                          await exportThoughtAsImage(pageItem, idx + 1, theme);
+                          showToast('Saved image card');
+                        } finally {
+                          setIsExportingImage(false);
+                        }
+                      })();
+                    }}
+                    onOpenSaved={() => setIsSavedDrawerOpen(true)}
+                  />
+                </section>
+              ))}
+            </div>
+          ) : (
+            <section
+              key={transitionState?.key ?? 0}
+              className={`thought-canvas${mode === 'read' && isGalleryEntering ? ' gallery-enter' : ''} ${motionClass}`.trim()}
+              aria-live="polite"
+            >
+              {mode === 'read' && (
                 <BookReaderPage
-                  page={pageItem}
+                  page={currentPage}
                   totalThoughts={totalPages}
                   totalPeople={totalPeople}
-                  isLastPage={idx === totalPages - 1}
-                  isSaved={savedIdSet.has(pageItem.id)}
-                  isMobile
-                  canRandom={totalPages > 1}
-                  isExportingImage={isExportingImage}
-                  onToggleSave={() => handleToggleSavePage(pageItem)}
+                  isLastPage={isLastPage}
+                  isSaved={isCurrentSaved}
+                  onToggleSave={() => handleToggleSavePage(currentPage)}
                   onContinueWriting={handleOpenWrite}
-                  onRandom={goToRandom}
-                  onExportImage={() => {
-                    void (async () => {
-                      if (isExportingImage) return;
-                      setIsExportingImage(true);
-                      try {
-                        await exportThoughtAsImage(pageItem, idx + 1, theme);
-                        showToast('Saved image card');
-                      } finally {
-                        setIsExportingImage(false);
-                      }
-                    })();
-                  }}
-                  onOpenSaved={() => setIsSavedDrawerOpen(true)}
                 />
-              </section>
-            ))}
-          </div>
-        ) : (
-          <section
-            key={transitionState?.key ?? 0}
-            className={`thought-canvas${mode === 'landing' ? ' thought-canvas--landing' : ''}${mode === 'read' && isGalleryEntering ? ' gallery-enter' : ''} ${motionClass}`.trim()}
-            aria-live="polite"
-          >
-            {mode === 'landing' && (
-              <BookLandingPage
-                onStartReading={handleStartReading}
-                onStartWriting={handleOpenWrite}
-              />
-            )}
+              )}
 
-            {mode === 'read' && (
-              <BookReaderPage
-                page={currentPage}
-                totalThoughts={totalPages}
-                totalPeople={totalPeople}
-                isLastPage={isLastPage}
-                isSaved={isCurrentSaved}
-                onToggleSave={() => handleToggleSavePage(currentPage)}
-                onContinueWriting={handleOpenWrite}
-              />
-            )}
+              {mode === 'write' && (
+                <BookWritePage
+                  totalThoughts={totalPages}
+                  content={draftContent}
+                  isAnonymous={isAnonymous}
+                  authorName={authorName}
+                  backLabel={writeReturnMode === 'landing' ? 'Back' : 'Back to reading'}
+                  onChangeContent={setDraftContent}
+                  onChangeAnonymous={setIsAnonymous}
+                  onChangeAuthorName={setAuthorName}
+                  onCancel={handleCancelWrite}
+                  onPreview={handleOpenPreview}
+                />
+              )}
 
-            {mode === 'write' && (
-              <BookWritePage
-                totalThoughts={totalPages}
-                content={draftContent}
-                isAnonymous={isAnonymous}
-                authorName={authorName}
-                backLabel={writeReturnMode === 'landing' ? 'Back' : 'Back to reading'}
-                onChangeContent={setDraftContent}
-                onChangeAnonymous={setIsAnonymous}
-                onChangeAuthorName={setAuthorName}
-                onCancel={handleCancelWrite}
-                onPreview={handleOpenPreview}
-              />
-            )}
-
-            {mode === 'preview' && (
-              <BookPreviewPage
-                content={draftContent}
-                author={resolvedAuthor}
-                onEdit={handleBackToEdit}
-                onPublish={handlePublishPage}
-              />
-            )}
-          </section>
-        )}
-      </div>
+              {mode === 'preview' && (
+                <BookPreviewPage
+                  content={draftContent}
+                  author={resolvedAuthor}
+                  onEdit={handleBackToEdit}
+                  onPublish={handlePublishPage}
+                />
+              )}
+            </section>
+          )}
+        </div>
+      )}
 
       {/* Bottom navigation footer */}
-      <footer className="stage-footer">
-        {mode === 'read' && !isMobile && (
-          <nav className="page-nav" aria-label="Entry navigation">
-            <button
-              type="button"
-              className="nav-btn"
-              onClick={goToPrevious}
-              disabled={isFirstPage}
-              aria-label="Previous entry"
-            >
-              <ArrowLeftIcon />
-              <span>Previous</span>
-            </button>
+      {mode !== 'landing' && (
+        <footer className="stage-footer">
+          {mode === 'read' && !isMobile && (
+            <nav className="page-nav" aria-label="Entry navigation">
+              <button
+                type="button"
+                className="nav-btn"
+                onClick={goToPrevious}
+                disabled={isFirstPage}
+                aria-label="Previous entry"
+              >
+                <ArrowLeftIcon />
+                <span>Previous</span>
+              </button>
 
-            <button
-              type="button"
-              className="nav-btn nav-btn--random"
-              onClick={goToRandom}
-              disabled={totalPages <= 1}
-              aria-label="Read a random entry"
-            >
-              <ShuffleIcon />
-              <span>Random</span>
-            </button>
+              <button
+                type="button"
+                className="nav-btn nav-btn--random"
+                onClick={goToRandom}
+                disabled={totalPages <= 1}
+                aria-label="Read a random entry"
+              >
+                <ShuffleIcon />
+                <span>Random</span>
+              </button>
 
-            <button
-              type="button"
-              className="nav-btn"
-              onClick={goToNext}
-              disabled={isLastPage}
-              aria-label="Next entry"
-            >
-              <span>Next</span>
-              <ArrowRightIcon />
-            </button>
-          </nav>
-        )}
-      </footer>
+              <button
+                type="button"
+                className="nav-btn"
+                onClick={goToNext}
+                disabled={isLastPage}
+                aria-label="Next entry"
+              >
+                <span>Next</span>
+                <ArrowRightIcon />
+              </button>
+            </nav>
+          )}
+        </footer>
+      )}
 
       <SavedThoughtsDrawer
         isOpen={isSavedDrawerOpen}

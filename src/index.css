@@ -32,6 +32,9 @@
 
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-display: 'Instrument Serif', 'Newsreader', Georgia, serif;
+  --font-caslon: 'Libre Caslon Text', 'Instrument Serif', Georgia, serif;
+  --font-sans-ui: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono-ui: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 :root[data-theme='dark'] {
