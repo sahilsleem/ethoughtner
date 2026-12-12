@@ -1,5 +1,13 @@
+import { useEffect, useRef, useState } from 'react';
 import type { BookPage } from '../types';
-import { BookmarkIcon, FeatherIcon } from './Icons';
+import {
+  BookmarkIcon,
+  BookmarksShelfIcon,
+  FeatherIcon,
+  ImageSaveIcon,
+  MenuIcon,
+  ShuffleIcon,
+} from './Icons';
 
 interface BookReaderPageProps {
   page: BookPage;
@@ -8,8 +16,13 @@ interface BookReaderPageProps {
   isLastPage: boolean;
   isSaved: boolean;
   isMobile?: boolean;
+  canRandom?: boolean;
+  isExportingImage?: boolean;
   onToggleSave: () => void;
   onContinueWriting: () => void;
+  onRandom?: () => void;
+  onExportImage?: () => void;
+  onOpenSaved?: () => void;
 }
 
 export function splitParagraphs(text: string): string[] {
@@ -30,13 +43,92 @@ export function BookReaderPage({
   isLastPage,
   isSaved,
   isMobile = false,
+  canRandom = true,
+  isExportingImage = false,
   onToggleSave,
   onContinueWriting,
+  onRandom,
+  onExportImage,
+  onOpenSaved,
 }: BookReaderPageProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuWrapRef = useRef<HTMLDivElement | null>(null);
   const paragraphs = splitParagraphs(page.content);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        menuWrapRef.current &&
+        !menuWrapRef.current.contains(event.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
 
   return (
     <div className="entry-shell">
+      {isMobile && (
+        <div className="mobile-thought-top" ref={menuWrapRef}>
+          <button
+            type="button"
+            className={`quiet-action mobile-menu-trigger${menuOpen ? ' is-active' : ''}`}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-label="Thought menu"
+          >
+            <MenuIcon />
+          </button>
+
+          {menuOpen && (
+            <div className="mobile-thought-menu" role="menu" aria-label="Thought options">
+              {onExportImage && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="mobile-menu-item"
+                  disabled={isExportingImage}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onExportImage();
+                  }}
+                >
+                  <ImageSaveIcon />
+                  <span>Save image</span>
+                </button>
+              )}
+              {onOpenSaved && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="mobile-menu-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenSaved();
+                  }}
+                >
+                  <BookmarksShelfIcon />
+                  <span>Saved</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="entry-eyebrow">
         <span className="collection-tally">
           <span className="tally-mark" aria-hidden="true">
@@ -113,6 +205,21 @@ export function BookReaderPage({
           </>
         )}
       </div>
+
+      {isMobile && onRandom && (
+        <div className="mobile-random-row">
+          <button
+            type="button"
+            className="quiet-action"
+            onClick={onRandom}
+            disabled={!canRandom}
+            aria-label="Read a random thought"
+          >
+            <ShuffleIcon />
+            <span>Random</span>
+          </button>
+        </div>
+      )}
 
       {isLastPage && (
         <section className="continue-section" aria-label="Add your own thought">

@@ -489,8 +489,24 @@ export default function App() {
                   isLastPage={idx === totalPages - 1}
                   isSaved={savedIdSet.has(pageItem.id)}
                   isMobile
+                  canRandom={totalPages > 1}
+                  isExportingImage={isExportingImage}
                   onToggleSave={() => handleToggleSavePage(pageItem)}
                   onContinueWriting={handleOpenWrite}
+                  onRandom={goToRandom}
+                  onExportImage={() => {
+                    void (async () => {
+                      if (isExportingImage) return;
+                      setIsExportingImage(true);
+                      try {
+                        await exportThoughtAsImage(pageItem, idx + 1, theme);
+                        showToast('Saved image card');
+                      } finally {
+                        setIsExportingImage(false);
+                      }
+                    })();
+                  }}
+                  onOpenSaved={() => setIsSavedDrawerOpen(true)}
                 />
               </section>
             ))}
@@ -574,46 +590,6 @@ export default function App() {
             >
               <span>Next</span>
               <ArrowRightIcon />
-            </button>
-          </nav>
-        )}
-
-        {isMobile && (
-          <nav className="mobile-bottom-bar" aria-label="Thought navigation and tools">
-            {mode === 'read' && (
-              <>
-                <button
-                  type="button"
-                  className="desk-pill"
-                  onClick={goToRandom}
-                  disabled={totalPages <= 1}
-                  aria-label="Read a random thought"
-                >
-                  <ShuffleIcon />
-                  <span>Random</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="desk-pill"
-                  onClick={handleExportImage}
-                  disabled={isExportingImage}
-                  aria-label="Save thought as image"
-                >
-                  <ImageSaveIcon />
-                  <span>Save image</span>
-                </button>
-              </>
-            )}
-
-            <button
-              type="button"
-              className="desk-pill"
-              onClick={() => setIsSavedDrawerOpen(true)}
-              aria-label="Open saved thoughts"
-            >
-              <BookmarksShelfIcon />
-              <span>Saved</span>
             </button>
           </nav>
         )}

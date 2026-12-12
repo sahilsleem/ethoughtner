@@ -338,3 +338,22 @@ export function XIcon() {
     </svg>
   );
 }
+
+export function MenuIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2.5 4.25H13.5M2.5 8H13.5M2.5 11.75H13.5"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
