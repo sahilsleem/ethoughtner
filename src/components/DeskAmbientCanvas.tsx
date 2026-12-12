@@ -4,6 +4,7 @@ import type { ThemeMode } from '../utils/exportThoughtImage';
 interface DeskAmbientCanvasProps {
   theme: ThemeMode;
   wormsignTrigger?: number;
+  isLanding?: boolean;
 }
 
 interface Star {
@@ -347,10 +348,13 @@ function drawDuneMouse(
 export function DeskAmbientCanvas({
   theme,
   wormsignTrigger = 0,
+  isLanding = false,
 }: DeskAmbientCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const themeRef = useRef<ThemeMode>(theme);
   themeRef.current = theme;
+  const isLandingRef = useRef<boolean>(isLanding);
+  isLandingRef.current = isLanding;
 
   const triggerQueueRef = useRef<number>(wormsignTrigger);
   const externalTriggerCountRef = useRef<number>(wormsignTrigger);
@@ -386,7 +390,7 @@ export function DeskAmbientCanvas({
 
     resize();
 
-    const stars = createStars(width < 720 ? 22 : 42);
+    const stars = createStars(width < 720 ? 28 : 54);
     const wisps = createWisps(width, height);
     const spiceGlints = createSpiceGlints(width, height);
     const grainPattern = createGrainPattern(ctx);
@@ -429,7 +433,7 @@ export function DeskAmbientCanvas({
       dir: 1,
       duration: 3.6,
     };
-    let nextAutoWormsign = 10;
+    let nextAutoWormsign = isLanding ? 1.4 : 10;
     let seenTriggers = triggerQueueRef.current;
 
     let targetCursorX = startX;
@@ -592,27 +596,45 @@ export function DeskAmbientCanvas({
 
     const renderFrame = (t: number, dt: number) => {
       const isDark = themeRef.current === 'dark';
+      const landingActive = isLandingRef.current;
 
       const pxShift = (pointerNormX - 0.5) * 24;
       ctx.clearRect(0, 0, width, height);
 
       const isPortrait = height > width * 1.25;
+      const haloBreath = landingActive ? 1 + Math.sin(t * 0.95) * 0.14 : 1;
 
       // 1. Arrakis Sky: Daylight Sun Halo OR Night Twin Moons & Stars
       if (isDark) {
         // Desert stars
         for (const s of stars) {
-          const twinkle = 0.5 + 0.5 * Math.sin(t * 1.1 + s.phase);
+          const twinkle = 0.45 + 0.55 * Math.sin(t * (landingActive ? 1.7 : 1.1) + s.phase);
           ctx.beginPath();
           ctx.arc(
             s.xRatio * width + pxShift * 0.12,
             s.yRatio * height,
-            s.r,
+            s.r * (landingActive ? 1.12 : 1),
             0,
             Math.PI * 2
           );
-          ctx.fillStyle = `rgba(250, 238, 212, ${s.alpha * twinkle})`;
+          ctx.fillStyle = `rgba(250, 238, 212, ${s.alpha * twinkle * (landingActive ? 1.2 : 1)})`;
           ctx.fill();
+        }
+
+        // Subtle warm sapho/spice sky veil when landing is open
+        if (landingActive) {
+          const veil = ctx.createRadialGradient(
+            width * 0.5,
+            height * 0.44,
+            10,
+            width * 0.5,
+            height * 0.44,
+            Math.max(width, height) * 0.55
+          );
+          veil.addColorStop(0, `rgba(232, 159, 76, ${0.06 + Math.sin(t * 0.8) * 0.025})`);
+          veil.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = veil;
+          ctx.fillRect(0, 0, width, height);
         }
 
         // First Moon (larger warm amber crescent)
@@ -622,8 +644,8 @@ export function DeskAmbientCanvas({
           height * (isPortrait ? 0.135 : 0.2),
           Math.min(24, Math.max(16, width * 0.018)),
           -0.45,
-          'rgba(232, 168, 92, 0.42)',
-          'rgba(232, 168, 92, 0.14)'
+          'rgba(232, 168, 92, 0.44)',
+          `rgba(232, 168, 92, ${0.14 * haloBreath})`
         );
 
         // Second Moon (smaller pale silver-sand companion)
@@ -633,8 +655,8 @@ export function DeskAmbientCanvas({
           height * (isPortrait ? 0.1 : 0.14),
           Math.min(13, Math.max(9, width * 0.01)),
           0.35,
-          'rgba(236, 224, 202, 0.34)',
-          'rgba(236, 224, 202, 0.1)'
+          'rgba(236, 224, 202, 0.36)',
+          `rgba(236, 224, 202, ${0.1 * haloBreath})`
         );
       } else {
         // Pale hazy Arrakis desert sun low in the upper-left sky
@@ -642,19 +664,68 @@ export function DeskAmbientCanvas({
         const sunY = height * (isPortrait ? 0.14 : 0.22);
         const sunR = Math.min(34, Math.max(22, width * 0.026));
 
-        const sunHalo = ctx.createRadialGradient(sunX, sunY, sunR * 0.4, sunX, sunY, sunR * 3.8);
-        sunHalo.addColorStop(0, 'rgba(255, 251, 240, 0.72)');
-        sunHalo.addColorStop(0.45, 'rgba(238, 202, 148, 0.22)');
+        const sunHalo = ctx.createRadialGradient(
+          sunX,
+          sunY,
+          sunR * 0.4,
+          sunX,
+          sunY,
+          sunR * 4.1 * haloBreath
+        );
+        sunHalo.addColorStop(0, 'rgba(255, 251, 240, 0.76)');
+        sunHalo.addColorStop(0.45, 'rgba(238, 202, 148, 0.25)');
         sunHalo.addColorStop(1, 'rgba(245, 236, 220, 0)');
         ctx.fillStyle = sunHalo;
         ctx.beginPath();
-        ctx.arc(sunX, sunY, sunR * 3.8, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, sunR * 4.1 * haloBreath, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 250, 236, 0.56)';
+        ctx.fillStyle = 'rgba(255, 250, 236, 0.58)';
         ctx.fill();
+
+        if (landingActive) {
+          const veil = ctx.createRadialGradient(
+            width * 0.5,
+            height * 0.46,
+            10,
+            width * 0.5,
+            height * 0.46,
+            Math.max(width, height) * 0.55
+          );
+          veil.addColorStop(0, `rgba(255, 250, 240, ${0.22 + Math.sin(t * 0.85) * 0.06})`);
+          veil.addColorStop(1, 'rgba(245, 236, 220, 0)');
+          ctx.fillStyle = veil;
+          ctx.fillRect(0, 0, width, height);
+        }
+      }
+
+      // Sweeping silky wind currents across the open desert (richer during landing)
+      if (landingActive) {
+        const streamRgb = isDark ? '232, 159, 76' : '176, 124, 68';
+        for (let s = 0; s < 4; s++) {
+          const baseY = height * (0.28 + s * 0.14);
+          const flowShift = ((t * (28 + s * 9)) % (width * 1.4)) - width * 0.2;
+          const span = width * 0.45;
+          const x0 = flowShift;
+          const x1 = flowShift + span;
+          const sg = ctx.createLinearGradient(x0, baseY, x1, baseY);
+          sg.addColorStop(0, `rgba(${streamRgb}, 0)`);
+          sg.addColorStop(0.5, `rgba(${streamRgb}, ${isDark ? 0.11 : 0.12})`);
+          sg.addColorStop(1, `rgba(${streamRgb}, 0)`);
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          for (let i = 0; i <= 24; i++) {
+            const p = i / 24;
+            const px = x0 + span * p;
+            const py = baseY + Math.sin(p * Math.PI * 2 + t * 1.2 + s * 1.4) * (9 + s * 2);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
       }
 
       // 2. Wormsign trigger & progression along the far dune
@@ -771,18 +842,21 @@ export function DeskAmbientCanvas({
       const spiceRgb = isDark ? '244, 188, 120' : '188, 108, 38';
       for (const g of spiceGlints) {
         if (!reducedMotion) {
-          g.x += (g.vx + Math.sin(t * 0.8 + g.phase) * 4) * dt;
-          g.y += g.vy * dt;
-          if (g.y < height * 0.45) {
+          const speedBoost = landingActive ? 1.45 : 1;
+          g.x += (g.vx + Math.sin(t * 0.8 + g.phase) * 4) * dt * speedBoost;
+          g.y += g.vy * dt * speedBoost;
+          const minY = landingActive ? height * 0.16 : height * 0.45;
+          if (g.y < minY) {
             g.y = height * (0.88 + Math.random() * 0.1);
             g.x = Math.random() * width;
           }
           if (g.x > width + 10) g.x = -10;
         }
         const shimmer = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.2 + g.phase), 2);
+        const alphaBoost = landingActive ? 1.35 : 1;
         ctx.beginPath();
-        ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${spiceRgb}, ${g.alpha * shimmer * (isDark ? 1.15 : 0.8)})`;
+        ctx.arc(g.x, g.y, g.r * (landingActive ? 1.15 : 1), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${spiceRgb}, ${g.alpha * shimmer * (isDark ? 1.15 : 0.8) * alphaBoost})`;
         ctx.fill();
       }
 

@@ -390,7 +390,11 @@ export default function App() {
 
   return (
     <main className="desk">
-      <DeskAmbientCanvas theme={theme} wormsignTrigger={wormsignTrigger} />
+      <DeskAmbientCanvas
+        theme={theme}
+        wormsignTrigger={wormsignTrigger}
+        isLanding={mode === 'landing'}
+      />
 
       {toastMessage && (
         <div className="desk-toast" role="status" aria-live="polite">
