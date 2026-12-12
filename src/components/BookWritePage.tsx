@@ -6,6 +6,7 @@ interface BookWritePageProps {
   content: string;
   isAnonymous: boolean;
   authorName: string;
+  backLabel?: string;
   onChangeContent: (value: string) => void;
   onChangeAnonymous: (anonymous: boolean) => void;
   onChangeAuthorName: (name: string) => void;
@@ -18,6 +19,7 @@ export function BookWritePage({
   content,
   isAnonymous,
   authorName,
+  backLabel = 'Back to reading',
   onChangeContent,
   onChangeAnonymous,
   onChangeAuthorName,
@@ -48,7 +50,7 @@ export function BookWritePage({
       <div className="entry-eyebrow">
         <button type="button" className="running-back" onClick={onCancel}>
           <ArrowLeftIcon />
-          <span>Back to reading</span>
+          <span>{backLabel}</span>
         </button>
         <span className="collection-tally">
           Adding to {totalThoughts} {totalThoughts === 1 ? 'thought' : 'thoughts'}

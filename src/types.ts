@@ -4,7 +4,7 @@ export interface BookPage {
   author: string | null;
 }
 
-export type BookMode = 'read' | 'write' | 'preview';
+export type BookMode = 'landing' | 'read' | 'write' | 'preview';
 
 export type TurnDirection = 'forward' | 'backward';
 

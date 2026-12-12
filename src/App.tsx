@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { BookLandingPage } from './components/BookLandingPage';
 import { BookPreviewPage } from './components/BookPreviewPage';
 import { BookReaderPage } from './components/BookReaderPage';
 import { BookWritePage } from './components/BookWritePage';
@@ -90,7 +91,7 @@ function readIsMobile(): boolean {
 export default function App() {
   const [pages, setPages] = useState<BookPage[]>(INITIAL_PAGES);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [mode, setMode] = useState<BookMode>('read');
+  const [mode, setMode] = useState<BookMode>('landing');
   const [isMobile, setIsMobile] = useState<boolean>(readIsMobile);
   const [transitionState, setTransitionState] = useState<{
     key: number;
@@ -113,6 +114,7 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const mobileFeedRef = useRef<HTMLDivElement | null>(null);
   const programmaticScrollUntilRef = useRef<number>(0);
+  const [writeReturnMode, setWriteReturnMode] = useState<'landing' | 'read'>('read');
 
   const totalPages = pages.length;
   const totalPeople = countContributors(pages);
@@ -272,14 +274,21 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mode, isSavedDrawerOpen, goToPrevious, goToNext]);
 
+  const handleStartReading = () => {
+    setWormsignTrigger((prev) => prev + 1);
+    triggerTransition('forward');
+    setMode('read');
+  };
+
   const handleOpenWrite = () => {
+    setWriteReturnMode(mode === 'landing' ? 'landing' : 'read');
     triggerTransition('forward');
     setMode('write');
   };
 
   const handleCancelWrite = () => {
     triggerTransition('backward');
-    setMode('read');
+    setMode(writeReturnMode);
   };
 
   const handleOpenPreview = () => {
@@ -395,15 +404,9 @@ export default function App() {
           type="button"
           className="site-wordmark"
           onClick={() => {
-            if (mode !== 'read') {
+            if (mode !== 'landing') {
               triggerTransition('backward');
-              setMode('read');
-            } else if (currentIndex !== 0) {
-              triggerTransition('backward');
-              setCurrentIndex(0);
-              if (isMobile) {
-                scrollMobileFeedToIndex(0, 'smooth');
-              }
+              setMode('landing');
             }
           }}
         >
@@ -514,9 +517,16 @@ export default function App() {
         ) : (
           <section
             key={transitionState?.key ?? 0}
-            className={`thought-canvas ${motionClass}`.trim()}
+            className={`thought-canvas${mode === 'landing' ? ' thought-canvas--landing' : ''} ${motionClass}`.trim()}
             aria-live="polite"
           >
+            {mode === 'landing' && (
+              <BookLandingPage
+                onStartReading={handleStartReading}
+                onStartWriting={handleOpenWrite}
+              />
+            )}
+
             {mode === 'read' && (
               <BookReaderPage
                 page={currentPage}
@@ -535,6 +545,7 @@ export default function App() {
                 content={draftContent}
                 isAnonymous={isAnonymous}
                 authorName={authorName}
+                backLabel={writeReturnMode === 'landing' ? 'Back' : 'Back to reading'}
                 onChangeContent={setDraftContent}
                 onChangeAnonymous={setIsAnonymous}
                 onChangeAuthorName={setAuthorName}
