@@ -11,25 +11,14 @@ export function BookLandingPage({
 }: BookLandingPageProps) {
   return (
     <div className="entry-shell landing-shell">
-      <p className="landing-kicker landing-reveal landing-reveal--1">
-        <span className="tally-mark landing-star" aria-hidden="true">
-          ✦
-        </span>
-        No names · No tracking · Nothing recorded
+      <p className="landing-statement landing-reveal landing-reveal--1">
+        <span className="landing-brand">ethoughtner</span> lets you read what
+        other people shared and leave your own thoughts too.
       </p>
 
-      <h1 className="landing-title landing-reveal landing-reveal--2">
-        A digital gallery for the things you can’t share with other people.
-      </h1>
-
-      <p className="landing-lead landing-reveal landing-reveal--3">
-        Just random thoughts you want to let out without anyone knowing it was you.
-      </p>
-
-      <p className="landing-sub landing-reveal landing-reveal--4">
-        ethoughtner lets you read what other people shared and leave your own
-        thoughts too. Nothing is recorded. No names are revealed, not who wrote
-        it, and not where it was written from.
+      <p className="landing-privacy landing-reveal landing-reveal--2">
+        Nothing is recorded. No names are revealed, not who wrote it, and not
+        where it was written from.
       </p>
 
       <div className="landing-horizon landing-reveal--rule" aria-hidden="true">
@@ -38,7 +27,7 @@ export function BookLandingPage({
         <span className="landing-horizon-line" />
       </div>
 
-      <div className="landing-actions landing-reveal landing-reveal--5">
+      <div className="landing-actions landing-reveal landing-reveal--3">
         <button
           type="button"
           className="landing-enter"
