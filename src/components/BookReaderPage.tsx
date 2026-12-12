@@ -9,7 +9,6 @@ import {
 
 interface BookReaderPageProps {
   page: BookPage;
-  pageIndex?: number;
   totalThoughts: number;
   totalPeople: number;
   isLastPage: boolean;
@@ -22,7 +21,6 @@ interface BookReaderPageProps {
   onRandom?: () => void;
   onExportImage?: () => void;
   onOpenSaved?: () => void;
-  onJumpToPage?: (index: number) => void;
 }
 
 export function splitParagraphs(text: string): string[] {
@@ -38,7 +36,6 @@ export function formatAttribution(author: string | null): string {
 
 export function BookReaderPage({
   page,
-  pageIndex = 0,
   totalThoughts,
   totalPeople,
   isLastPage,
@@ -51,7 +48,6 @@ export function BookReaderPage({
   onRandom,
   onExportImage,
   onOpenSaved,
-  onJumpToPage,
 }: BookReaderPageProps) {
   const paragraphs = splitParagraphs(page.content);
 
@@ -59,15 +55,21 @@ export function BookReaderPage({
     <div className="entry-shell">
       <div className="entry-main">
         <div className="entry-eyebrow">
-          <span className="collection-tally">
-            <span className="tally-mark" aria-hidden="true">
-              ✦
+          {isMobile ? (
+            <span className="mobile-quote-mark" aria-hidden="true">
+              “
             </span>
-            <span className="tally-count">{totalThoughts}</span>{' '}
-            {totalThoughts === 1 ? 'thought' : 'thoughts'} from{' '}
-            <span className="tally-count">{totalPeople}</span>{' '}
-            {totalPeople === 1 ? 'person' : 'people'}
-          </span>
+          ) : (
+            <span className="collection-tally">
+              <span className="tally-mark" aria-hidden="true">
+                ✦
+              </span>
+              <span className="tally-count">{totalThoughts}</span>{' '}
+              {totalThoughts === 1 ? 'thought' : 'thoughts'} from{' '}
+              <span className="tally-count">{totalPeople}</span>{' '}
+              {totalPeople === 1 ? 'person' : 'people'}
+            </span>
+          )}
 
           {isMobile ? (
             <div className="mobile-eyebrow-actions" aria-label="Thought actions">
@@ -162,21 +164,6 @@ export function BookReaderPage({
           )}
         </div>
 
-        {isMobile && onRandom && (
-          <div className="mobile-random-row">
-            <button
-              type="button"
-              className="quiet-action"
-              onClick={onRandom}
-              disabled={!canRandom}
-              aria-label="Read a random thought"
-            >
-              <ShuffleIcon />
-              <span>Random</span>
-            </button>
-          </div>
-        )}
-
         {isLastPage && (
           <section className="continue-section" aria-label="Add your own thought">
             <hr className="continue-divider" />
@@ -197,45 +184,18 @@ export function BookReaderPage({
         )}
       </div>
 
-      {isMobile && onJumpToPage && totalThoughts > 1 && (
-        <div className="mobile-bottom-trail" aria-label="Scroll navigation">
-          <div className="mobile-progress-dots" role="tablist" aria-label="Jump to thought">
-            {Array.from({ length: totalThoughts }, (_, dotIdx) => (
-              <button
-                key={dotIdx}
-                type="button"
-                role="tab"
-                aria-selected={dotIdx === pageIndex}
-                aria-label={`Thought ${dotIdx + 1} of ${totalThoughts}`}
-                className={`mobile-progress-dot${dotIdx === pageIndex ? ' is-active' : ''}`}
-                onClick={() => onJumpToPage(dotIdx)}
-              />
-            ))}
-          </div>
-
-          <div className="mobile-trail-nav">
-            {pageIndex > 0 ? (
-              <button
-                type="button"
-                className="quiet-action mobile-trail-cue"
-                onClick={() => onJumpToPage(pageIndex - 1)}
-              >
-                <span>↑ Earlier</span>
-              </button>
-            ) : (
-              <span />
-            )}
-
-            {!isLastPage && (
-              <button
-                type="button"
-                className="quiet-action mobile-trail-cue"
-                onClick={() => onJumpToPage(pageIndex + 1)}
-              >
-                <span>Next thought ↓</span>
-              </button>
-            )}
-          </div>
+      {isMobile && onRandom && (
+        <div className="mobile-random-row">
+          <button
+            type="button"
+            className="quiet-action"
+            onClick={onRandom}
+            disabled={!canRandom}
+            aria-label="Read a random thought"
+          >
+            <ShuffleIcon />
+            <span>Random</span>
+          </button>
         </div>
       )}
     </div>

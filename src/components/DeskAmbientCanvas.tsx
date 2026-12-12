@@ -435,8 +435,36 @@ export function DeskAmbientCanvas({
     let targetCursorX = startX;
     let targetCursorY = startY;
     let pointerNormX = 0.5;
+    let wanderPause = 0.9;
+    let wanderTargetX = Math.min(width * 0.78, Math.max(width * 0.22, width * 0.68));
+    let wanderTargetY = startY;
+
+    const pickMobileWanderTarget = () => {
+      const margin = Math.max(46, width * 0.14);
+      const minStep = width * 0.24;
+      let nextX = margin + Math.random() * Math.max(40, width - margin * 2);
+      if (Math.abs(nextX - mouseAgent.x) < minStep) {
+        nextX = mouseAgent.x < width * 0.5
+          ? Math.min(width - margin, mouseAgent.x + minStep + Math.random() * 40)
+          : Math.max(margin, mouseAgent.x - minStep - Math.random() * 40);
+      }
+      const duneCrestY = getDuneY(
+        nextX,
+        width,
+        height,
+        height > width * 1.25 ? 0.87 : 0.81,
+        height > width * 1.25 ? 14 : 20,
+        height > width * 1.25 ? 6 : 8,
+        2.4,
+        0,
+        0
+      );
+      wanderTargetX = nextX;
+      wanderTargetY = duneCrestY + (Math.random() - 0.3) * 18;
+    };
 
     const updatePointerTarget = (event: PointerEvent) => {
+      if (width <= 640) return;
       targetCursorX = event.clientX;
       targetCursorY = event.clientY;
       pointerNormX = event.clientX / Math.max(1, width);
@@ -758,22 +786,39 @@ export function DeskAmbientCanvas({
         ctx.fill();
       }
 
-      // 5. Muad'Dib mouse slowly following the cursor with sand puffs & idle sky gaze
+      // 5. Muad'Dib mouse: wanders autonomously on mobile dunes, slowly follows cursor on desktop
       let idleHeadLift = 0;
 
       if (!reducedMotion && dt > 0) {
+        if (width <= 640) {
+          pointerNormX += (0.5 - pointerNormX) * Math.min(1, dt * 3);
+          targetCursorX = wanderTargetX;
+          targetCursorY = wanderTargetY;
+        }
+
         const dx = targetCursorX - mouseAgent.x;
         const dy = targetCursorY - mouseAgent.y;
         const dist = Math.hypot(dx, dy);
 
-        const stopRadius = 26;
-        const wakeRadius = 42;
+        const stopRadius = width <= 640 ? 10 : 26;
+        const wakeRadius = width <= 640 ? 18 : 42;
+
+        if (width <= 640 && !mouseAgent.moving && dist <= stopRadius) {
+          wanderPause -= dt;
+          if (wanderPause <= 0) {
+            pickMobileWanderTarget();
+            wanderPause = 1.6 + Math.random() * 2.4;
+          }
+        }
 
         if (!mouseAgent.moving && dist > wakeRadius) {
           mouseAgent.moving = true;
           emitSandPuffs(mouseAgent.x, mouseAgent.y, mouseAgent.dir, 1);
         } else if (mouseAgent.moving && dist <= stopRadius) {
           mouseAgent.moving = false;
+          if (width <= 640) {
+            wanderPause = 1.6 + Math.random() * 2.4;
+          }
         }
 
         mouseAgent.printCooldown = Math.max(0, mouseAgent.printCooldown - dt);
