@@ -5,5 +5,5 @@ pages_build_output_dir = "dist"
 [[d1_databases]]
 binding = "DB"
 database_name = "ethoughtner-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "372bf954-cd22-46ca-89fd-89712b9891a6"
 migrations_dir = "migrations"
